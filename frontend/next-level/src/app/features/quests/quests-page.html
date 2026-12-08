@@ -1,0 +1,129 @@
+<div class="page">
+  <div class="page-head">
+    <h1>Quests</h1>
+    <label class="checkbox">
+      <input type="checkbox" [checked]="showInactive()" (change)="toggleInactive($event)">
+      Show deactivated
+    </label>
+  </div>
+
+  <section class="well quest-form-panel" aria-labelledby="form-title">
+    <h2 id="form-title">{{ editing() ? 'Edit ' + editing()!.title : 'New quest' }}</h2>
+
+    <form class="quest-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="field quest-form__title">
+        <label for="quest-title">Title</label>
+        <input id="quest-title" class="input" type="text" formControlName="title" name="title" autocomplete="off"
+               placeholder="Read 20 pages" [attr.aria-invalid]="invalid('title')" aria-describedby="title-error">
+        <span id="title-error" class="field__error">@if (invalid('title')) { Use 3 to 100 characters. }</span>
+      </div>
+
+      <div class="field">
+        <label for="quest-category">Stat</label>
+        <select id="quest-category" class="input" formControlName="category" name="category">
+          @for (category of categories; track category) {
+            <option [value]="category">{{ statNames[category] }} ({{ category }})</option>
+          }
+        </select>
+        <span class="field__hint"></span>
+      </div>
+
+      <div class="field">
+        <label for="quest-frequency">Repeats</label>
+        <select id="quest-frequency" class="input" formControlName="frequency" name="frequency">
+          @for (frequency of frequencies; track frequency) {
+            <option [value]="frequency">{{ frequencyLabels[frequency] }}</option>
+          }
+        </select>
+        <span class="field__hint"></span>
+      </div>
+
+      <div class="field">
+        <label for="quest-xp">XP</label>
+        <input id="quest-xp" class="input" type="number" inputmode="numeric" min="1" max="1000" formControlName="xpReward" name="xpReward"
+               [attr.aria-invalid]="invalid('xpReward')" aria-describedby="xp-error">
+        <span id="xp-error" class="field__error">@if (invalid('xpReward')) { 1 to 1000. }</span>
+      </div>
+
+      <div class="field">
+        <label for="quest-target">Target (optional)</label>
+        <input id="quest-target" class="input" type="number" inputmode="decimal" min="0" step="any" formControlName="dailyTarget" name="dailyTarget"
+               placeholder="3" [attr.aria-invalid]="invalid('dailyTarget')" aria-describedby="target-hint">
+        <span id="target-hint" class="field__hint">Liters, pages, applications</span>
+      </div>
+
+      <div class="quest-form__actions">
+        @if (saveError()) {
+          <p class="quest-form__error" role="alert">{{ saveError() }}</p>
+        }
+        @if (editing()) {
+          <button type="button" class="btn btn--ghost" (click)="cancelEdit()">Cancel</button>
+        }
+        <button type="submit" class="btn btn--primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Add quest' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  @if (notice(); as n) {
+    <div class="toast" role="status" aria-live="polite">
+      {{ n.text }}
+      @if (n.undoId) {
+        <button type="button" class="link-button" (click)="reactivate(n.undoId)">Undo</button>
+      }
+    </div>
+  }
+
+  <section class="section" aria-labelledby="list-title">
+    <h2 id="list-title" class="visually-hidden">Your quests</h2>
+
+    @if (loadError()) {
+      <div class="well notice notice--error" role="alert">
+        <p>{{ loadError() }}</p>
+        <button type="button" class="btn btn--ghost" (click)="load()">Try again</button>
+      </div>
+    } @else if (quests() === null) {
+      <div class="skeleton" style="height: 240px" aria-busy="true" aria-label="Loading quests"></div>
+    } @else if (quests()!.length === 0) {
+      <p class="meta">No quests yet. Add your first one above: small and daily works best.</p>
+    } @else {
+      <table class="table table--stack">
+        <thead>
+          <tr>
+            <th scope="col">Quest</th>
+            <th scope="col">Stat</th>
+            <th scope="col">Repeats</th>
+            <th scope="col" class="num">XP</th>
+            <th scope="col" class="num">Target</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (quest of quests(); track quest.id) {
+            <tr [class.is-inactive]="!quest.isActive">
+              <td>
+                {{ quest.title }}
+                @if (!quest.isActive) { <span class="meta">(deactivated)</span> }
+              </td>
+              <td data-label="Stat">{{ statNames[quest.category] }}</td>
+              <td data-label="Repeats">{{ frequencyLabels[quest.frequency] }}</td>
+              <td data-label="XP" class="num">{{ quest.xpReward }}</td>
+              <td data-label="Target" class="num">{{ quest.dailyTarget ?? 'None' }}</td>
+              <td>
+                <div class="table__actions">
+                  @if (quest.isActive) {
+                    <button type="button" class="link-button" (click)="edit(quest)">Edit<span class="visually-hidden"> {{ quest.title }}</span></button>
+                    <button type="button" class="link-button" (click)="deactivate(quest)">Deactivate<span class="visually-hidden"> {{ quest.title }}</span></button>
+                  } @else {
+                    <button type="button" class="link-button" (click)="reactivate(quest.id)">Reactivate<span class="visually-hidden"> {{ quest.title }}</span></button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+</div>

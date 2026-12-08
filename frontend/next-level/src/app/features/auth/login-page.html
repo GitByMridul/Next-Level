@@ -1,0 +1,57 @@
+<div class="auth">
+  <section class="auth__intro">
+    <h1>Next Level</h1>
+    <p class="auth__lead">Daily quests, XP and a streak the server keeps safe.</p>
+  </section>
+
+  <section class="auth__panel well" aria-labelledby="auth-title">
+    <h2 id="auth-title" class="visually-hidden">{{ mode() === 'login' ? 'Sign in' : 'Create account' }}</h2>
+
+    <div class="tabs" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="tab" [attr.aria-selected]="mode() === 'login'" (click)="setMode('login')">Sign in</button>
+      <button type="button" role="tab" class="tab" [attr.aria-selected]="mode() === 'register'" (click)="setMode('register')">Create account</button>
+    </div>
+
+    <form class="auth__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (mode() === 'register') {
+        <div class="field">
+          <label for="displayName">Display name</label>
+          <input id="displayName" class="input" type="text" formControlName="displayName" name="displayName" autocomplete="nickname" [attr.aria-invalid]="invalid('displayName')" aria-describedby="displayName-error">
+          <span id="displayName-error" class="field__error">@if (invalid('displayName')) { Use 2 to 40 characters. }</span>
+        </div>
+      }
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" class="input" type="email" inputmode="email" formControlName="email" name="email" autocomplete="email" [attr.aria-invalid]="invalid('email')" aria-describedby="email-error">
+        <span id="email-error" class="field__error">@if (invalid('email')) { Enter a valid email address. }</span>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" class="input" type="password" formControlName="password" name="password" [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'" [attr.aria-invalid]="invalid('password')" aria-describedby="password-error">
+        <span id="password-error" class="field__error">@if (invalid('password')) { At least 8 characters. }</span>
+      </div>
+
+      @if (mode() === 'register') {
+        <div class="field">
+          <label for="timeZoneId">Time zone</label>
+          <select id="timeZoneId" class="input" formControlName="timeZoneId" name="timeZoneId" aria-describedby="tz-hint">
+            @for (zone of timeZones; track zone) {
+              <option [value]="zone">{{ zone }}</option>
+            }
+          </select>
+          <span id="tz-hint" class="field__hint">Decides when your day starts and ends.</span>
+        </div>
+      }
+
+      @if (error()) {
+        <p class="auth__error" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" class="btn btn--primary auth__submit" [disabled]="submitting()">
+        {{ submitting() ? 'Please wait…' : mode() === 'login' ? 'Sign in' : 'Create account' }}
+      </button>
+    </form>
+  </section>
+</div>

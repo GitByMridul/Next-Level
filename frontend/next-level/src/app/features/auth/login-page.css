@@ -1,0 +1,84 @@
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  align-items: center;
+  gap: var(--space-3xl);
+  max-width: var(--container-app);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: var(--space-2xl) var(--gutter);
+}
+
+.auth__intro {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.auth__intro h1 {
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  max-width: 12ch;
+}
+
+.auth__lead {
+  max-width: 34ch;
+  color: var(--color-ink-2);
+  font-size: var(--text-lg);
+}
+
+.auth__panel {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+}
+
+.auth__form {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.auth__error {
+  color: var(--color-error);
+}
+
+.auth__submit {
+  margin-top: var(--space-xs);
+  min-height: var(--hit);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+}
+
+.tab {
+  flex: 1;
+  min-height: var(--control-h);
+  padding-inline: var(--space-sm);
+  white-space: nowrap;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+
+.tab:hover {
+  color: var(--color-ink);
+}
+
+.tab[aria-selected='true'] {
+  background: var(--color-paper-3);
+  color: var(--color-ink);
+}
+
+@media (max-width: 60rem) {
+  .auth {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-xl);
+  }
+}

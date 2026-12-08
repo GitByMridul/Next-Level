@@ -1,0 +1,239 @@
+.hud {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--gap-columns);
+}
+
+.hud__level,
+.hud__streak {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+}
+
+.hud__streak {
+  padding-left: var(--gap-columns);
+  border-left: var(--rule-hair) solid var(--color-rule);
+}
+
+.hud__label {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.hud__figure {
+  font-size: clamp(4.5rem, 10vw, 7.5rem);
+}
+
+.hud__unit {
+  margin-left: var(--space-xs);
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-display);
+}
+
+.hud__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-md);
+}
+
+/* The XP track: the Kiln heat ramp in three stops, filled with transform (never width). */
+.xp-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
+}
+
+.xp-track__fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--heat-2), var(--heat-4), var(--heat-6));
+  transform-origin: left center;
+  transition: transform var(--dur-long) var(--ease-out);
+}
+
+/* The streak's heat: six short bars, lit up the ramp as the streak grows. */
+.heat {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2xs);
+  height: 6px;
+}
+
+.heat__step {
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
+  transition: background-color var(--dur-long) var(--ease-out);
+}
+
+.heat__step.is-lit:nth-child(1) { background: var(--heat-1); }
+.heat__step.is-lit:nth-child(2) { background: var(--heat-2); }
+.heat__step.is-lit:nth-child(3) { background: var(--heat-3); }
+.heat__step.is-lit:nth-child(4) { background: var(--heat-4); }
+.heat__step.is-lit:nth-child(5) { background: var(--heat-5); }
+.heat__step.is-lit:nth-child(6) { background: var(--heat-6); }
+
+.penalty {
+  display: grid;
+  gap: var(--space-xs);
+  border-color: var(--heat-2);
+}
+
+.penalty h2 {
+  font-size: var(--text-lg);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding-top: var(--space-lg);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.stat {
+  display: grid;
+  gap: var(--space-2xs);
+  padding-inline: var(--space-lg);
+  border-left: var(--rule-hair) solid var(--color-rule);
+}
+
+.stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.stat:last-child {
+  padding-right: 0;
+}
+
+.stat dt {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.stat dd {
+  margin: 0;
+}
+
+.stat__level {
+  font-size: var(--text-3xl);
+}
+
+.quests,
+.suggestions {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quest,
+.suggestion {
+  display: grid;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.quest {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.suggestion {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.quest__check {
+  display: grid;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-2);
+  box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule);
+  color: transparent;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+.quest__check:hover {
+  color: var(--color-muted);
+  background: var(--color-paper-3);
+}
+
+.quest__check[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: none;
+}
+
+.quest__check[aria-pressed='true']:hover {
+  background: var(--color-focus);
+}
+
+.quest__check:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.quest__title {
+  font-weight: 500;
+}
+
+.quest.is-done .quest__title {
+  color: var(--color-muted);
+}
+
+.quest__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.quest__xp {
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+.week__summary {
+  max-width: 65ch;
+  color: var(--color-ink-2);
+}
+
+@media (max-width: 60rem) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-lg);
+  }
+
+  .stat:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .stat:nth-child(2) {
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .hud {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hud__streak {
+    padding-left: 0;
+    padding-top: var(--space-lg);
+    border-left: 0;
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .suggestion {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}

@@ -1,0 +1,140 @@
+@if (loadError()) {
+  <section class="well notice notice--error" role="alert">
+    <div>
+      <h2>Your day didn’t load</h2>
+      <p>{{ loadError() }}</p>
+    </div>
+    <button type="button" class="btn btn--ghost" (click)="load()">Try again</button>
+  </section>
+} @else if (!summary() || !today()) {
+  <div class="page" aria-busy="true" aria-label="Loading your day">
+    <div class="hud">
+      <div class="skeleton" style="height: 168px"></div>
+      <div class="skeleton" style="height: 168px"></div>
+    </div>
+    <div class="skeleton" style="height: 96px"></div>
+    <div class="skeleton" style="height: 280px"></div>
+  </div>
+} @else {
+  @let s = summary()!;
+  @let t = today()!;
+
+  <div class="page">
+    @if (s.streak.penaltyActive) {
+      <section class="well penalty" role="status" aria-labelledby="penalty-title">
+        <h2 id="penalty-title">Streak reset</h2>
+        <p>You missed yesterday, so the streak starts over. Your {{ s.totalXp | number }} XP and level {{ s.level }} are kept. Finish one daily quest today to start a new streak.</p>
+      </section>
+    }
+
+    <section class="hud" aria-label="Progress">
+      <div class="hud__level">
+        <p class="hud__label">Level</p>
+        <p class="figure hud__figure">{{ s.level }}</p>
+        <div class="xp-track" role="progressbar" aria-label="XP toward the next level"
+             aria-valuemin="0" [attr.aria-valuemax]="s.xpForNextLevel" [attr.aria-valuenow]="s.xpIntoLevel">
+          <div class="xp-track__fill" [style.transform]="'scaleX(' + xpFraction() + ')'"></div>
+        </div>
+        <p class="meta hud__meta">
+          <span>{{ s.xpIntoLevel | number }} of {{ s.xpForNextLevel | number }} XP to level {{ s.level + 1 }}</span>
+          <span>{{ s.totalXp | number }} XP in total</span>
+        </p>
+      </div>
+
+      <div class="hud__streak">
+        <p class="hud__label">Streak</p>
+        <p class="figure hud__figure">{{ s.streak.current }}<span class="hud__unit">{{ s.streak.current === 1 ? 'day' : 'days' }}</span></p>
+        <div class="heat" aria-hidden="true">
+          @for (step of [1, 2, 3, 4, 5, 6]; track step) {
+            <span class="heat__step" [class.is-lit]="step <= heat()"></span>
+          }
+        </div>
+        <p class="meta hud__meta">
+          <span>Longest {{ s.streak.longest }} {{ s.streak.longest === 1 ? 'day' : 'days' }}</span>
+          <span>{{ s.streak.completedToday ? 'Today counts' : 'One daily quest keeps it alive' }}</span>
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="stats-title">
+      <h2 id="stats-title" class="visually-hidden">Stats</h2>
+      <dl class="stats">
+        @for (stat of s.stats; track stat.category) {
+          <div class="stat">
+            <dt>{{ stat.name }}</dt>
+            <dd class="figure stat__level">Lv {{ stat.level }}</dd>
+            <dd class="meta">{{ stat.xp | number }} XP from {{ stat.category }} quests</dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <section class="section" aria-labelledby="today-title">
+      <div class="section-head">
+        <h2 id="today-title">{{ t.today | localDate: 'long' }}</h2>
+        <p class="meta">{{ doneCount() }} of {{ t.quests.length }} done</p>
+      </div>
+
+      @if (t.quests.length === 0) {
+        <div class="well notice">
+          <p>No active quests yet. Add one and every completion starts earning XP.</p>
+          <a class="btn btn--primary" routerLink="/quests">Add a quest</a>
+        </div>
+      } @else {
+        <ul class="quests" role="list">
+          @for (item of t.quests; track item.quest.id) {
+            <li class="quest" [class.is-done]="item.isDone">
+              <button type="button" class="quest__check" [attr.aria-pressed]="item.isDone"
+                      [disabled]="busyIds().has(item.quest.id)" (click)="toggle(item)">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="visually-hidden">{{ item.isDone ? 'Undo' : 'Complete' }} {{ item.quest.title }}</span>
+              </button>
+              <div class="quest__body">
+                <p class="quest__title">{{ item.quest.title }}</p>
+                <p class="meta quest__meta">
+                  <span>{{ statNames[item.quest.category] }}</span>
+                  <span>{{ frequencyLabels[item.quest.frequency] }}</span>
+                  @if (item.quest.dailyTarget) { <span>Target {{ item.quest.dailyTarget }}</span> }
+                  @if (item.isDone && item.quest.frequency !== 'Daily' && item.completedOn) {
+                    <span>Done {{ item.completedOn | localDate }}</span>
+                  }
+                </p>
+              </div>
+              <p class="quest__xp num">{{ item.quest.xpReward }} XP</p>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (insight(); as week) {
+      <section class="section" aria-labelledby="week-title">
+        <div class="section-head">
+          <h2 id="week-title">This week</h2>
+          <p class="meta">{{ week.weekStart | localDate }} to {{ week.weekEnd | localDate }}</p>
+        </div>
+        <p class="week__summary">{{ week.summary }}</p>
+
+        @if (week.suggestions.length > 0) {
+          <ul class="suggestions" role="list" aria-label="Suggested quests">
+            @for (suggestion of week.suggestions; track suggestion.title) {
+              <li class="suggestion">
+                <div>
+                  <p class="quest__title">{{ suggestion.title }}</p>
+                  <p class="meta">{{ suggestion.reason }}</p>
+                </div>
+                <button type="button" class="btn btn--ghost" [disabled]="addingTitles().has(suggestion.title)" (click)="addSuggestion(suggestion)">
+                  Add, {{ suggestion.xpReward }} XP
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+}
+
+@if (toast()) {
+  <div class="toast" role="status" aria-live="polite">{{ toast() }}</div>
+}

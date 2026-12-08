@@ -1,0 +1,351 @@
+/* Hallmark · shape: app screen · genre: atmospheric · theme: Kiln (deal 1/3, seed next-level-personal-life-rpg-4998·c69b355e·2026-12-08·r0)
+ * nav: top bar, wordmark + three destinations + sign out · signature: the level figure over its heat-ramp XP track, the streak keyed to a heat step · states: loading, empty, error, full · kiln: ember
+ * axes: dark/high-contrast-serif/warm · posture: full-palette · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H3 E3 S3 R3 V3 · weakest: S, stats were four equal tiles; set them as one hairline-split row of figures instead */
+@import url("./styles/tokens.css");
+@import url("./styles/base.css");
+
+/* App-level tokens (the app reads narrower than a marketing page). */
+:root {
+  --container-app: 1120px;
+  --control-h: 40px;
+  --hit: 44px;
+}
+
+/* ---------- Page structure ---------- */
+
+.page {
+  display: grid;
+  gap: var(--space-2xl);
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.page-head h1 {
+  font-size: var(--text-3xl);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.section-head h2 {
+  font-size: var(--text-xl);
+}
+
+.meta {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.figure {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+}
+
+/* ---------- Surfaces ---------- */
+
+.well {
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-well);
+  padding: var(--space-lg);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.notice--error {
+  border-color: var(--color-error);
+}
+
+.notice h2 {
+  font-size: var(--text-lg);
+}
+
+.skeleton {
+  border-radius: var(--radius-well);
+  background: var(--color-paper-2);
+}
+
+/* ---------- Controls ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: var(--control-h);
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.btn--primary {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.btn--primary:hover {
+  background: var(--color-focus);
+}
+
+.btn--primary:active {
+  background: var(--heat-3);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule);
+}
+
+.btn--ghost:hover {
+  background: var(--color-paper-3);
+}
+
+.btn--ghost:active {
+  background: var(--color-paper-2);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.link-button {
+  min-height: var(--hit);
+  padding: 0 var(--space-2xs);
+  border: 0;
+  background: none;
+  white-space: nowrap;
+  color: var(--color-ink-2);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--color-rule);
+  cursor: pointer;
+  transition: text-decoration-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+.link-button:hover {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-accent);
+}
+
+.link-button:active {
+  color: var(--color-ink-2);
+}
+
+.link-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- Forms ---------- */
+
+.field {
+  display: grid;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.field > label,
+.field > .field__label {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 var(--space-sm);
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: calc(var(--radius-well) / 2);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+
+.input:hover {
+  border-color: var(--color-ink-2);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -1px;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.field__hint {
+  min-height: 1lh;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.field__error {
+  min-height: 1lh;
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--hit);
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+}
+
+/* ---------- Tables ---------- */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.table td {
+  padding: var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  vertical-align: middle;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 0;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+
+.table .num {
+  text-align: right;
+}
+
+.table__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+
+/* Phones: each row becomes a labelled block; the cell that names the row leads. */
+@media (max-width: 40rem) {
+  .table--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table--stack tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2xs) var(--space-md);
+    padding: var(--space-sm) 0;
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .table--stack td {
+    display: flex;
+    gap: var(--space-xs);
+    padding: 0;
+    border: 0;
+  }
+
+  .table--stack td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .table--stack td:first-child {
+    grid-column: 1 / -1;
+    font-weight: 500;
+  }
+
+  .table--stack .num {
+    text-align: left;
+  }
+}
+
+/* ---------- Toast ---------- */
+
+.toast {
+  position: fixed;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+  z-index: var(--z-toast);
+  max-width: min(360px, calc(100% - 2 * var(--space-lg)));
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-well);
+  background: var(--color-paper-3);
+  box-shadow: var(--shadow-card);
+  animation: toast-in var(--dur-short) var(--ease-out);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

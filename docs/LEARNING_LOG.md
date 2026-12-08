@@ -16,3 +16,50 @@ One short entry per milestone: what I learned, and which interview topics it cov
 - The Angular dev proxy forwards `/api` to the backend, so the browser sees one origin and CORS isn't needed in development.
 
 **Interview topics touched:** middleware pipeline basics, REST routing, DTOs (`record`), unit testing with Arrange/Act/Assert.
+
+## M1-M9: Built in build mode (2026-12-09)
+
+The rest of the app was written in one go so it could be used right away. Each entry below is a study topic: read the files, then answer the interview questions out loud. The day-by-day order is in [STUDY_PLAN.md](STUDY_PLAN.md).
+
+### M1: Quest CRUD (controllers, DTOs, DI)
+- **Files:** `Controllers/QuestsController.cs`, `Dtos/Quests/*`, `Services/QuestService.cs`, `Program.cs`
+- **Concepts:** attribute routing; `ActionResult<T>`; `CreatedAtAction` (201 + Location); automatic 400 from `[ApiController]`; why `Category` is `QuestCategory?` + `[Required]`; DI lifetimes (services Scoped because they use the Scoped `DbContext`; stateless helpers Singleton).
+- **Interview:** DTO vs entity? What do the three DI lifetimes mean, and what goes wrong if a Singleton depends on a Scoped service (captive dependency)?
+
+### M2: EF Core + SQLite
+- **Files:** `Data/AppDbContext.cs`, `Migrations/`, `Models/*`
+- **Concepts:** `DbContext` as unit of work; Fluent API config (unique indexes, enum-to-string, delete behaviours); migrations (`dotnet ef migrations add`, applied at startup); tracking vs `AsNoTracking`; why SQLite needs the UTC `DateTime` converter.
+- **Interview:** What is a migration? When do you use `AsNoTracking`? Why `Restrict` instead of `Cascade` on one foreign key?
+
+### M3: Game rules
+- **Files:** `Game/*`, `Services/CompletionService.cs`, tests in `Tests/Game` and `Tests/Services`
+- **Concepts:** pure functions are easy to test; `TimeProvider` for a fake clock; local dates vs UTC; idempotency (unique index + catching the violation); transactions; atomic `ExecuteUpdate` to avoid lost updates.
+- **Interview:** What does idempotent mean and why does it matter for a "complete" endpoint? How do you handle a race between two identical requests?
+
+### M4: History
+- **Files:** `Services/HistoryService.cs`, `Dtos/History/HistoryDtos.cs`
+- **Concepts:** `IQueryable` builds SQL step by step, nothing runs until `ToListAsync` (deferred execution); `Select` projection avoids N+1; stable paging needs a tie-breaker; `[FromQuery]` record + `IValidatableObject`.
+- **Interview:** `IEnumerable` vs `IQueryable`? What is the N+1 problem and how did you avoid it? Skip/take vs cursor paging?
+
+### M5: Auth
+- **Files:** `Auth/*`, `Services/AuthService.cs`, `Controllers/AuthController.cs`, `Program.cs`
+- **Concepts:** authentication (who are you: JWT bearer) vs authorization (what may you do: `[Authorize]` + filtering every query by `playerId`); password hashing (PBKDF2 via `PasswordHasher`); Options pattern with `ValidateOnStart`; secrets in user-secrets/env vars; CORS; rate limiting on login.
+- **Interview:** AuthN vs AuthZ? What is inside a JWT and why must the key stay secret? Why return 404 (not 403) for another player's quest? What does CORS protect?
+
+### M6: Quality
+- **Files:** `Program.cs` (pipeline), `Tests/Integration/ApiTests.cs`, `Tests/Support/*`, `.github/workflows/ci.yml`
+- **Concepts:** middleware order; `AddProblemDetails` + `UseExceptionHandler` + `UseStatusCodePages`; structured logging with message templates; `WebApplicationFactory<Program>` integration tests; a real SQLite DB in tests instead of the EF InMemory provider; CI.
+- **Interview:** Walk me through the middleware pipeline. Unit vs integration tests: what does each catch? (An integration test caught that `[Produces("application/json")]` was hiding `application/problem+json`.)
+
+### M7: Angular UI
+- **Files:** `frontend/next-level/src/app/**`
+- **Concepts:** functional interceptor adds the token, handles 401; functional guards; signals + `computed`; `toSignal` + `switchMap` for URL-driven loading (history); reactive forms; filters and paging live in the URL; four states per data region (loading, empty, error, full).
+
+### M8: AI bridge
+- **Files:** `Services/Insights/*`
+- **Concepts:** interface vs abstract class (an interface here: no shared code, just a contract); plain-data input/output so an ML.NET/ONNX model or a Python service can implement it; Singleton because it is stateless.
+- **Interview:** Interface or abstract class, and why? How would you swap in an ML model?
+
+### M9: Ship
+- **Files:** `README.md`, `Dockerfile`, `scripts/start.sh`, `docs/HOSTING.md`, `docs/DEMO_SCRIPT.md`
+- **Concepts:** one deployable (API serves the SPA from `wwwroot`); multi-stage Docker builds; configuration via environment variables (`Jwt__SigningKey`).

@@ -1,0 +1,18 @@
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="wordmark" routerLink="/" aria-label="Next Level, today">Next Level</a>
+    <nav class="topbar__nav" aria-label="Main">
+      <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Today</a>
+      <a routerLink="/quests" routerLinkActive="is-active" ariaCurrentWhenActive="page">Quests</a>
+      <a routerLink="/history" routerLinkActive="is-active" ariaCurrentWhenActive="page">History</a>
+    </nav>
+    <div class="topbar__account">
+      <span class="topbar__name">{{ auth.displayName() }}</span>
+      <button type="button" class="link-button" (click)="signOut()">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="app-main" id="main">
+  <router-outlet />
+</main>

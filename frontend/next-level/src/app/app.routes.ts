@@ -1,3 +1,36 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+import { authGuard, guestGuard } from './core/auth.guards';
+import { Shell } from './shell/shell';
+
+export const routes: Routes = [
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    title: 'Sign in | Next Level',
+    loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: '',
+    component: Shell,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        title: 'Today | Next Level',
+        loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
+      },
+      {
+        path: 'quests',
+        title: 'Quests | Next Level',
+        loadComponent: () => import('./features/quests/quests-page').then((m) => m.QuestsPage),
+      },
+      {
+        path: 'history',
+        title: 'History | Next Level',
+        loadComponent: () => import('./features/history/history-page').then((m) => m.HistoryPage),
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];

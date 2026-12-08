@@ -1,9 +1,0 @@
-.shell {
-  font-family: system-ui, sans-serif;
-  max-width: 40rem;
-  margin: 4rem auto;
-  padding: 0 1rem;
-}
-
-.status[data-status='online'] strong { color: #15803d; }
-.status[data-status='offline'] strong { color: #b91c1c; }

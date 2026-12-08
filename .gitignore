@@ -485,3 +485,15 @@ $RECYCLE.BIN/
 CLAUDE.md
 .claude/
 frontend/next-level/.vscode/
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+App_Data/
+
+# Design tool state
+.hallmark/
+
+# Angular build copied into the API by scripts/start.sh
+backend/NextLevel.Api/wwwroot/

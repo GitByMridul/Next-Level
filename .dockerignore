@@ -1,0 +1,12 @@
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/.angular
+**/App_Data
+**/wwwroot
+**/*.db*
+.git
+.hallmark
+.claude
+CLAUDE.md

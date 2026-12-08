@@ -1,26 +1,9 @@
-import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
-
-import { HealthService } from './core/health.service';
-
-type ApiStatus = 'checking' | 'online' | 'offline';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.scss',
+  template: '<router-outlet />',
 })
-export class App {
-  private readonly health = inject(HealthService);
-
-  protected readonly apiStatus = toSignal(
-    this.health.check().pipe(
-      map((): ApiStatus => 'online'),
-      catchError(() => of<ApiStatus>('offline')),
-    ),
-    { initialValue: 'checking' as ApiStatus },
-  );
-}
+export class App {}

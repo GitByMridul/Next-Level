@@ -1,0 +1,20 @@
+namespace NextLevel.Api.Models;
+
+/// <summary>A user of the app. Level, stats and streak are derived from completions, not stored.</summary>
+public class Player
+{
+    public int Id { get; set; }
+    public string Email { get; set; } = string.Empty;
+    public string DisplayName { get; set; } = string.Empty;
+    public string PasswordHash { get; set; } = string.Empty;
+
+    /// <summary>IANA time zone id, e.g. "Asia/Kolkata". Decides what "today" means for this player.</summary>
+    public string TimeZoneId { get; set; } = "Asia/Kolkata";
+
+    /// <summary>Running XP total. Stored (denormalized) so /api/me does not sum every completion.</summary>
+    public int TotalXp { get; set; }
+
+    public DateTime CreatedAtUtc { get; set; }
+
+    public List<Quest> Quests { get; set; } = [];
+}
