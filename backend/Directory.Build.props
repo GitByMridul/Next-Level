@@ -1,0 +1,8 @@
+<Project>
+  <!-- Shared settings for every backend project (like a base tsconfig.json). -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>
