@@ -123,11 +123,11 @@ export class WelcomePage {
     this.submitting.set(true);
     this.error.set(null);
     this.api.completeOnboarding(input).subscribe({
-      next: () => void this.router.navigate(['/']),
+      next: () => void this.router.navigate(['/pact']),
       error: (err: unknown) => {
         // 409: already onboarded (e.g. a second tab). Nothing to save, just go to the app.
         if ((err as { status?: number }).status === 409) {
-          void this.router.navigate(['/']);
+          void this.router.navigate(['/pact']);
           return;
         }
         this.error.set(errorMessage(err, 'Could not save your answers. Try again.'));

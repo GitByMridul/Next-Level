@@ -155,6 +155,42 @@ export interface PlayerSummary {
   stats: Stat[];
   streak: Streak;
   mainGoal: string | null;
+  /** Null until the player signs the contract after the rule book. */
+  contract: Contract | null;
+}
+
+export interface Contract {
+  days: number;
+  startDate: string;
+  endDate: string;
+  dayNumber: number;
+  completed: boolean;
+}
+
+export interface LadderEntry {
+  position: number;
+  name: string;
+  title: string;
+  rating: number;
+  isYou: boolean;
+}
+
+export interface LadderDivision {
+  name: string;
+  minRating: number;
+  entries: LadderEntry[];
+}
+
+/** Power (can go down) and the player's place among the rivals. */
+export interface Ladder {
+  rating: number;
+  position: number;
+  total: number;
+  division: string;
+  lastDayChange: number;
+  missedInARow: number;
+  nextMissPenalty: number;
+  divisions: LadderDivision[];
 }
 
 export interface HistoryQuery {
@@ -239,4 +275,14 @@ export interface ClaimTrialResult {
   leveledUp: boolean;
   rank: PlayerRank;
   rankedUp: boolean;
+}
+
+export type ProgressRange = 'Week' | 'Month' | 'Overall';
+
+export interface Progress {
+  range: ProgressRange;
+  totalXp: number;
+  totalCompletions: number;
+  /** Week/Month: one per day. Overall: one per month (start = first of the month). */
+  buckets: { start: string; xp: number; completions: number }[];
 }

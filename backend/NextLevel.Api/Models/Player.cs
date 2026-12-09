@@ -22,5 +22,14 @@ public class Player
     /// <summary>The player's own words for what they are working toward, from the questionnaire.</summary>
     public string? MainGoal { get; set; }
 
+    /// <summary>Length of the signed contract (30, 60 or 90 days). Null = not signed yet.</summary>
+    public int? ContractDays { get; set; }
+
+    /// <summary>Local date the current contract started.</summary>
+    public DateOnly? ContractStartDate { get; set; }
+
+    /// <summary>Local date of the FIRST contract: power is counted from here, across renewals.</summary>
+    public DateOnly? PowerStartDate { get; set; }
+
     public List<Quest> Quests { get; set; } = [];
 }

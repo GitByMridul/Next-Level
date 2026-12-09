@@ -47,3 +47,31 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.pack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.pack h2 {
+  font-size: var(--text-xl);
+}
+
+.pack__rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pack__rules li {
+  padding: var(--space-3xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  font-size: var(--text-sm);
+}

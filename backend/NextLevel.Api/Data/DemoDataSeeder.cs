@@ -27,6 +27,9 @@ public static class DemoDataSeeder
             CreatedAtUtc = now.AddDays(-30),
             OnboardedAtUtc = now.AddDays(-30),
             MainGoal = "Land an Angular + .NET role",
+            ContractDays = 90,
+            ContractStartDate = DateOnly.FromDateTime(now.AddDays(-30)),
+            PowerStartDate = DateOnly.FromDateTime(now.AddDays(-30)),
         };
         player.PasswordHash = hasher.HashPassword(player, DemoPassword);
 

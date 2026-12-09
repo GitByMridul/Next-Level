@@ -60,4 +60,34 @@ public class InsightsService(AppDbContext db, IQuestSuggester suggester, TimePro
                 .Select(s => new QuestSuggestionResponse(s.Title, s.Category, s.Frequency, s.XpReward, s.DailyTarget, s.Reason))
                 .ToList());
     }
+
+    public async Task<ProgressResponse?> GetProgressAsync(int playerId, ProgressRange range)
+    {
+        var player = await db.Players.AsNoTracking().FirstOrDefaultAsync(p => p.Id == playerId);
+        if (player is null)
+        {
+            return null;
+        }
+
+        var today = PlayerClock.LocalToday(time, player.TimeZoneId);
+        var firstCompletion = await db.QuestCompletions.Where(c => c.PlayerId == playerId).MinAsync(c => (DateOnly?)c.LocalDate);
+        var firstDay = firstCompletion is { } f && f < today ? f : today;
+        var (from, to) = ProgressBuckets.Window(range, today, firstDay);
+
+        // Two small projections (filtered in SQL), merged in memory: completions plus Daily Clear bonuses.
+        var completions = await db.QuestCompletions.AsNoTracking()
+            .Where(c => c.PlayerId == playerId && c.LocalDate >= from && c.LocalDate <= to)
+            .Select(c => new { c.LocalDate, c.XpAwarded })
+            .ToListAsync();
+        var clears = await db.DailyClears.AsNoTracking()
+            .Where(d => d.PlayerId == playerId && d.LocalDate >= from && d.LocalDate <= to)
+            .Select(d => new { d.LocalDate, d.BonusXp })
+            .ToListAsync();
+
+        var events = completions.Select(c => (c.LocalDate, c.XpAwarded, 1))
+            .Concat(clears.Select(d => (d.LocalDate, d.BonusXp, 0)));
+        var buckets = ProgressBuckets.Build(range, today, firstDay, events);
+
+        return new ProgressResponse(range, buckets.Sum(b => b.Xp), buckets.Sum(b => b.Completions), buckets);
+    }
 }

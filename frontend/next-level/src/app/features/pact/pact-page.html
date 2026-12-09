@@ -1,0 +1,86 @@
+<main class="welcome">
+  <header class="welcome__bar">
+    @if (me()?.contract) { <a class="link-button" routerLink="/">Back</a> } @else { <span></span> }
+    <span></span>
+    <span></span>
+  </header>
+
+  <article class="welcome__body pact" aria-labelledby="pact-title">
+    <p class="pact__kicker">Rule book</p>
+    <h1 id="pact-title">How Next Level works</h1>
+    <p class="welcome__lead">Read it once. These rules run on the server, so nothing here can be fudged later.</p>
+
+    <ol class="pact__rules" role="list">
+      <li class="card">
+        <h2>1. Quests</h2>
+        <p>Your daily quests are the game. Keep them specific and measurable: “Run 2 km”, not “get fit”. Weekly quests and one-off tasks count too.</p>
+      </li>
+      <li class="card">
+        <h2>2. XP and levels</h2>
+        <p>Every quest pays XP. Level N needs 100 × N XP for the next one. XP is never taken away: it is the record of work you did.</p>
+      </li>
+      <li class="card">
+        <h2>3. Streak and Daily Clear</h2>
+        <p>One daily quest keeps your streak alive. Finish all of them for a Daily Clear and a bonus. A day ends at midnight in your time zone.</p>
+      </li>
+      <li class="card pact__rule--hard">
+        <h2>4. Power, and what it costs to skip</h2>
+        <p>Power is the score that goes down. You start at {{ rules.start }}.</p>
+        <ul>
+          <li>Daily Clear: <strong>+{{ rules.clearedDay }}</strong>. At least one daily done: <strong>+{{ rules.activeDay }}</strong>.</li>
+          <li>Missed day: <strong>−{{ rules.missStep }}</strong>. Two in a row: <strong>−{{ rules.missStep * 2 }}</strong>. Three: <strong>−{{ rules.missStep * 3 }}</strong>. Up to <strong>−{{ rules.maxMiss }}</strong> a day.</li>
+          <li>Sunday review: 5 or more cleared days <strong>+{{ rules.week }}</strong>. 2 or fewer active days <strong>−{{ rules.week }}</strong>.</li>
+        </ul>
+      </li>
+      <li class="card">
+        <h2>5. The ladder</h2>
+        <p>24 rivals in six divisions, from Rookie to Legend. Your power decides where you stand. Pass a rival by beating their score; lose power and they pass you back.</p>
+      </li>
+      <li class="card">
+        <h2>6. Trials</h2>
+        <p>Big milestones are mini-bosses. Take one on as a Trial, finish it in time, claim the bonus.</p>
+      </li>
+      <li class="card">
+        <h2>7. The contract</h2>
+        <p>You commit for 30, 60 or 90 days. It can’t be cancelled while it runs. When it ends, you sign the next one.</p>
+      </li>
+    </ol>
+
+    <section class="card pact__contract" aria-labelledby="contract-title">
+      <h2 id="contract-title">Contract</h2>
+
+      @if (me()?.contract; as c) {
+        @if (!c.completed) {
+          <p>Your {{ c.days }}-day contract is running: day {{ c.dayNumber }} of {{ c.days }}, until {{ c.endDate | localDate: 'long' }}.</p>
+          <a class="btn btn--primary" routerLink="/">Back to today</a>
+        }
+      }
+
+      @if (me() && (!me()!.contract || me()!.contract!.completed)) {
+        @if (me()!.contract?.completed) {
+          <p class="pact__done">You finished {{ me()!.contract!.days }} days. Sign the next contract to keep climbing.</p>
+        }
+        <div class="tabs" role="radiogroup" aria-label="Contract length">
+          @for (length of lengths; track length) {
+            <button type="button" role="radio" class="tab" [attr.aria-checked]="days() === length" (click)="days.set(length)">{{ length }} days</button>
+          }
+        </div>
+        <p class="pact__terms">
+          I, <strong>{{ me()!.displayName }}</strong>, commit to my daily quests for the next <strong>{{ days() }} days</strong>.
+          I accept that every missed day costs power, and that the cost grows each day I miss in a row.
+        </p>
+        <label class="checkbox">
+          <input type="checkbox" [checked]="understood()" (change)="understood.set($any($event.target).checked)">
+          I have read the rule book
+        </label>
+        <button type="button" class="btn btn--primary pact__accept" [disabled]="!understood() || submitting()" (click)="accept()">
+          {{ submitting() ? 'Signing…' : 'I accept' }}
+        </button>
+      }
+
+      @if (error()) {
+        <p class="welcome__error" role="alert">{{ error() }}</p>
+      }
+    </section>
+  </article>
+</main>

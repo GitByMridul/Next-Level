@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Observable, finalize, forkJoin, map } from 'rxjs';
 
 import { ApiService } from '../../core/api.service';
@@ -12,6 +12,7 @@ import {
   ActiveTrial,
   CompleteResult,
   FREQUENCY_LABELS,
+  Ladder,
   PlayerSummary,
   QuestFrequency,
   QuestSuggestion,
@@ -26,6 +27,9 @@ import { RankBadge } from '../../shared/rank-badge';
 import { RankRoad } from '../../shared/rank-road';
 import { StatGlyph } from '../../shared/stat-glyph';
 import { TickNumber } from '../../shared/tick-number';
+import { LadderPanel } from './ladder-panel';
+import { ProgressChart } from './progress-chart';
+import { SIDE_QUESTS, SideQuest, sideQuestCandidates } from './side-quests';
 
 /** Streak length -> heat step 0..6 (the Kiln ramp): a longer streak burns hotter. */
 export function heatStep(days: number): number {
@@ -63,7 +67,7 @@ const GROUPS: { frequency: QuestFrequency; title: string; empty: string }[] = [
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, DecimalPipe, LocalDatePipe, RankBadge, TickNumber, Companion, StatGlyph, RankRoad],
+  imports: [RouterLink, DecimalPipe, LocalDatePipe, RankBadge, TickNumber, Companion, StatGlyph, RankRoad, LadderPanel, ProgressChart],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.css',
 })
@@ -72,6 +76,7 @@ export class DashboardPage {
   private readonly celebration = inject(CelebrationService);
   protected readonly focus = inject(FocusService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
 
   protected readonly statNames = STAT_NAMES;
   protected readonly frequencyLabels = FREQUENCY_LABELS;
@@ -80,6 +85,7 @@ export class DashboardPage {
   protected readonly today = signal<TodayResponse | null>(null);
   protected readonly insight = signal<WeeklyInsight | null>(null);
   protected readonly trials = signal<ActiveTrial[]>([]);
+  protected readonly ladder = signal<Ladder | null>(null);
   protected readonly loadError = signal<string | null>(null);
   protected readonly busyIds = signal<ReadonlySet<number>>(new Set());
   protected readonly addingTitles = signal<ReadonlySet<string>>(new Set());
@@ -88,6 +94,8 @@ export class DashboardPage {
   protected readonly bursts = signal<ReadonlySet<number>>(new Set());
   protected readonly cheer = signal<string | null>(null);
   protected readonly burstAngles = BURST_ANGLES;
+  protected readonly sideQuest = signal<SideQuest | null>(null);
+  protected readonly takingSide = signal(false);
 
   protected readonly mood = computed<CompanionMood>(() => {
     const s = this.summary();
@@ -226,6 +234,29 @@ export class DashboardPage {
       });
   }
 
+  /** Show a different side quest, skipping ones already on today's list. */
+  rollSideQuest(): void {
+    const taken = this.today()?.quests.map((q) => q.quest.title) ?? [];
+    const options = sideQuestCandidates(SIDE_QUESTS, taken, this.sideQuest());
+    this.sideQuest.set(options.length ? options[Math.floor(Math.random() * options.length)] : null);
+  }
+
+  /** Adds the side quest as a one-off: it lands under Side tasks, ready for the focus timer. */
+  takeSideQuest(quest: SideQuest): void {
+    const { why: _, ...input } = quest;
+    this.takingSide.set(true);
+    this.api
+      .createQuest(input)
+      .pipe(finalize(() => this.takingSide.set(false)))
+      .subscribe({
+        next: () => {
+          this.sideQuest.set(null);
+          this.refresh();
+        },
+        error: (err: unknown) => this.showToast({ text: errorMessage(err, 'Could not add the side quest.') }),
+      });
+  }
+
   floatsFor(questId: number): XpFloat[] {
     return this.floats().filter((f) => f.questId === questId);
   }
@@ -241,14 +272,22 @@ export class DashboardPage {
       today: this.api.today(),
       insight: this.api.weeklyInsight(),
       trials: this.api.trials(),
+      ladder: this.api.ladder(),
     });
   }
 
-  private apply(data: { summary: PlayerSummary; today: TodayResponse; insight: WeeklyInsight; trials: { active: ActiveTrial[] } }): void {
+  private apply(data: { summary: PlayerSummary; today: TodayResponse; insight: WeeklyInsight; trials: { active: ActiveTrial[] }; ladder: Ladder }): void {
+    // No contract yet (or an older account): the rule book and contract come first.
+    if (!data.summary.contract) {
+      void this.router.navigate(['/pact']);
+      return;
+    }
+    this.ladder.set(data.ladder);
     this.summary.set(data.summary);
     this.today.set(data.today);
     this.insight.set(data.insight);
     this.trials.set(data.trials.active);
+    if (!this.sideQuest()) this.rollSideQuest();
   }
 
   private setDone(questId: number, isDone: boolean): void {

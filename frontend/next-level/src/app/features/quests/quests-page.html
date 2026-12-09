@@ -7,6 +7,19 @@
     </label>
   </div>
 
+  <section class="well pack" aria-labelledby="pack-title">
+    <div>
+      <h2 id="pack-title">28 Hard</h2>
+      <p class="meta">Eight daily rules, one point each: 8 a day, 56 a week, four weeks. Miss one and you pay in power.</p>
+      <ul class="pack__rules" role="list">
+        @for (q of hard28; track q.title) { <li>{{ q.title }}</li> }
+      </ul>
+    </div>
+    <button type="button" class="btn btn--primary" [disabled]="addingPack() || quests() === null" (click)="addHard28()">
+      {{ addingPack() ? 'Adding…' : 'Add all 8 as daily quests' }}
+    </button>
+  </section>
+
   <section class="well quest-form-panel" aria-labelledby="form-title">
     <h2 id="form-title">{{ editing() ? 'Edit ' + editing()!.title : 'New quest' }}</h2>
 

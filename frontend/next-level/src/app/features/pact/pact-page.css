@@ -1,0 +1,72 @@
+.pact {
+  padding-bottom: var(--space-3xl);
+}
+
+.pact__kicker {
+  color: var(--color-link);
+  font-weight: 600;
+}
+
+.pact__rules {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pact__rules .card,
+.pact__contract {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.pact__rules h2,
+.pact__contract h2 {
+  font-size: var(--text-lg);
+}
+
+.pact__rules p,
+.pact__rules li li {
+  color: var(--color-ink-2);
+}
+
+.pact__rules ul {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding-left: var(--space-md);
+}
+
+.pact__rules strong {
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The rule that hurts gets a red edge so nobody can say they missed it. */
+.pact__rule--hard {
+  box-shadow: inset 3px 0 0 var(--color-error);
+}
+
+.pact__contract {
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  box-shadow: inset 0 0 0 var(--rule-hair) color-mix(in oklab, var(--color-accent) 60%, transparent);
+}
+
+.pact__terms {
+  color: var(--color-ink-2);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.pact__done {
+  color: var(--color-success);
+}
+
+.pact__accept {
+  min-height: 52px;
+  font-size: var(--text-lg);
+}

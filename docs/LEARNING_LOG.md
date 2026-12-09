@@ -96,3 +96,29 @@ The rest of the app was written in one go so it could be used right away. Each e
   - Why validate goal keys on the server when the UI only offers valid ones?
   - How do you change data, not just schema, in an EF Core migration?
 
+### M13: Power, ladder, contract and the 28 Hard pack (2026-12-09)
+- **Files:** `Game/Power.cs` (PowerCalculator, Ladder, Contracts), `PlayerService.GetLadderAsync/AcceptContractAsync`, `MeController` (`/contract`, `/ladder`), migration `Contracts`; frontend `features/pact/*`, `features/dashboard/ladder-panel.*`, `features/quests` (28 Hard pack)
+- **Concepts:**
+  - Derived, not stored: power is recomputed from completions and Daily Clears on every read, so it can never drift or be edited by hand. Trade-off: O(days) per request, fine for years of data.
+  - A pure function walks the days (`PowerCalculator.Calculate`), so every rule has a unit test with no database.
+  - `??=` keeps the first contract date across renewals; 409 stops signing a new contract to escape a running one.
+  - Static rival data in code (like the trial catalog); only the player's own facts live in the database.
+  - Frontend: one route (`/pact`) reused for first sign-up and renewal; a presentational panel scrolls its own container (not `scrollIntoView`, which scrolls the page too).
+- **Interview:**
+  - Store a running score or derive it from events? What changes at scale?
+  - How would you make power cheap to read for millions of players (snapshot per week, then add recent days)?
+  - Why does the client send only `{ days: 30 }` and not the start date?
+
+
+### M14: Progress chart and ADHD side quests (2026-12-09)
+- **Files:** `Game/Progress.cs` (ProgressBuckets), `InsightsService.GetProgressAsync`, `GET /api/insights/progress?range=Week|Month|Overall`; frontend `features/dashboard/progress-chart.*`, `features/dashboard/side-quests.ts`
+- **Concepts:**
+  - Bucketing is a pure function (window + group by day or month, zero-filled), unit-tested with no database; the service only fetches rows.
+  - Enum query binding: `?range=Decade` fails model binding, and `[ApiController]` turns that into a 400 ProblemDetails automatically.
+  - Two filtered projections (completions, Daily Clears) merged in memory instead of loading entities.
+  - Frontend: an `effect` reloads on range change; a late reply for an old range is ignored (a simple guard instead of `switchMap`).
+  - Side quests reuse existing pieces: taking one creates a one-off quest, so the focus timer, XP and history need no new code.
+- **Interview:**
+  - Why bucket on the server and not in the browser? (time zone, one source of truth, less data sent)
+  - How would you stop a slow request from overwriting a newer one in RxJS? (`switchMap`)
+  - Overall view for 5 years of data: what query or index keeps it fast?

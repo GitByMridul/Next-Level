@@ -17,7 +17,35 @@ public record PlayerSummaryResponse(
     RankResponse Rank,
     IReadOnlyList<StatResponse> Stats,
     StreakResponse Streak,
-    string? MainGoal);
+    string? MainGoal,
+    ContractResponse? Contract);
+
+/// <param name="DayNumber">1 on the first day; stays at Days once the contract is over.</param>
+/// <param name="Completed">The last day has passed: the player can sign a new contract.</param>
+public record ContractResponse(int Days, DateOnly StartDate, DateOnly EndDate, int DayNumber, bool Completed);
+
+public record AcceptContractRequest
+{
+    /// <summary>30, 60 or 90.</summary>
+    [Required]
+    public int Days { get; init; }
+}
+
+/// <summary>The player's place among the rivals, plus what the last day did to their power.</summary>
+/// <param name="NextMissPenalty">What missing today would cost (it escalates with each day missed in a row).</param>
+public record LadderResponse(
+    int Rating,
+    int Position,
+    int Total,
+    string Division,
+    int LastDayChange,
+    int MissedInARow,
+    int NextMissPenalty,
+    IReadOnlyList<LadderDivisionResponse> Divisions);
+
+public record LadderDivisionResponse(string Name, int MinRating, IReadOnlyList<LadderEntryResponse> Entries);
+
+public record LadderEntryResponse(int Position, string Name, string Title, int Rating, bool IsYou);
 
 /// <param name="NextRankLevel">Level that unlocks the next rank; null at S.</param>
 public record RankResponse(PlayerRank Current, PlayerRank? Next, int? NextRankLevel);

@@ -86,6 +86,35 @@
 .heat__step.is-lit:nth-child(5) { background: var(--heat-5); }
 .heat__step.is-lit:nth-child(6) { background: var(--heat-6); }
 
+/* Ladder on the left, the day on the right. The ladder stays in view while the day scrolls. */
+.today-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-lg);
+}
+
+.today-ladder {
+  position: sticky;
+  top: calc(60px + var(--space-lg));
+  max-height: calc(100dvh - 60px - 2 * var(--space-lg));
+}
+
+@media (max-width: 60rem) {
+  .today-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .today-ladder {
+    position: static;
+    max-height: 22rem;
+  }
+}
+
+.stake strong {
+  color: var(--color-error);
+}
+
 .today-head {
   align-items: end;
 }
@@ -112,7 +141,8 @@
 .penalty {
   display: grid;
   gap: var(--space-xs);
-  box-shadow: inset 0 0 0 var(--rule-hair) var(--heat-2);
+  box-shadow: inset 0 0 0 var(--rule-hair) var(--color-error);
+  background: color-mix(in oklab, var(--color-error) 14%, var(--glass));
 }
 
 .penalty h2 {
@@ -642,4 +672,20 @@
     align-items: flex-end;
     gap: 0;
   }
+}
+
+/* ---------- Side quest ---------- */
+
+.side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.side__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
 }

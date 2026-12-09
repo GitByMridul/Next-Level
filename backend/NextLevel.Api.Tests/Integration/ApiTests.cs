@@ -44,6 +44,7 @@ public class ApiTests(NextLevelApiFactory factory) : IClassFixture<NextLevelApiF
     [InlineData("/api/quests")]
     [InlineData("/api/history")]
     [InlineData("/api/insights/weekly")]
+    [InlineData("/api/insights/progress")]
     public async Task ProtectedEndpoints_Return401_WithoutToken(string url)
     {
         var response = await factory.CreateClient().GetAsync(url);
@@ -104,6 +105,37 @@ public class ApiTests(NextLevelApiFactory factory) : IClassFixture<NextLevelApiF
         var response = await client.PostAsJsonAsync("/api/onboarding", new OnboardingRequest { Goals = ["fly"] }, Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Contract_CanBeSignedOnce_WhileRunning()
+    {
+        var client = await factory.CreateAuthenticatedClientAsync();
+
+        var invalid = await client.PostAsJsonAsync("/api/me/contract", new AcceptContractRequest { Days = 45 }, Json);
+        var signed = await client.PostAsJsonAsync("/api/me/contract", new AcceptContractRequest { Days = 30 }, Json);
+        var again = await client.PostAsJsonAsync("/api/me/contract", new AcceptContractRequest { Days = 90 }, Json);
+        var me = await client.GetFromJsonAsync<PlayerSummaryResponse>("/api/me", Json);
+
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, signed.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+        Assert.Equal(30, me!.Contract!.Days);
+        Assert.Equal(1, me.Contract.DayNumber);
+    }
+
+    [Fact]
+    public async Task Ladder_PlacesANewPlayerAmongTheRivals()
+    {
+        var client = await factory.CreateAuthenticatedClientAsync();
+
+        var ladder = await client.GetFromJsonAsync<LadderResponse>("/api/me/ladder", Json);
+
+        var you = Assert.Single(ladder!.Divisions.SelectMany(d => d.Entries), e => e.IsYou);
+        Assert.Equal(100, ladder.Rating);
+        Assert.Equal("Contender", ladder.Division);
+        Assert.Equal(ladder.Position, you.Position);
+        Assert.Equal(25, ladder.Total);
     }
 
     [Fact]
@@ -242,6 +274,24 @@ public class ApiTests(NextLevelApiFactory factory) : IClassFixture<NextLevelApiF
         Assert.False(string.IsNullOrWhiteSpace(insight!.Summary));
         Assert.NotEmpty(insight.Suggestions);
         Assert.Equal(4, insight.XpByCategory.Count);
+    }
+
+    [Fact]
+    public async Task Progress_CountsTodaysCompletion_InEveryRange()
+    {
+        var client = await factory.CreateAuthenticatedClientAsync();
+        var quest = await (await client.PostAsJsonAsync("/api/quests", NewQuest("Progress check", 40))).Content.ReadFromJsonAsync<QuestResponse>(Json);
+        (await client.PostAsJsonAsync($"/api/quests/{quest!.Id}/complete", new { })).EnsureSuccessStatusCode();
+
+        var week = await client.GetFromJsonAsync<ProgressResponse>("/api/insights/progress?range=Week", Json);
+        var overall = await client.GetFromJsonAsync<ProgressResponse>("/api/insights/progress?range=Overall", Json);
+        var bad = await client.GetAsync("/api/insights/progress?range=Decade");
+
+        Assert.Equal(7, week!.Buckets.Count);
+        Assert.True(week.TotalXp >= 40);
+        Assert.Single(overall!.Buckets);
+        Assert.Equal(week.TotalXp, overall.TotalXp);
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
     }
 
     [Fact]

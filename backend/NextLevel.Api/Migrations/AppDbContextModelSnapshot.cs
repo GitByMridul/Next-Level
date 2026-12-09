@@ -49,6 +49,12 @@ namespace NextLevel.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("ContractDays")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly?>("ContractStartDate")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("TEXT");
 
@@ -71,6 +77,9 @@ namespace NextLevel.Api.Migrations
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("PowerStartDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("TimeZoneId")

@@ -104,6 +104,8 @@ frontend/next-level/src/app/
 | POST, DELETE | `/api/quests/{id}/complete` | Complete for a date (idempotent); undo |
 | GET | `/api/history?skip&take&sort&category&from&to` | Paged, sorted, filtered completion log |
 | GET | `/api/insights/weekly` | Weekly summary and suggested quests |
+| POST | `/api/me/contract` | Sign a 30, 60 or 90-day contract (409 while one is running) |
+| GET | `/api/me/ladder` | Power (can go down) and your place among 24 rivals, by division |
 | GET, POST | `/api/onboarding` | Goal catalog for the welcome questionnaire; answer it once (409 after) |
 | GET | `/api/trials` | Running trials with progress, plus the trial library |
 | POST | `/api/trials/{key}/start` | Start a trial (max 3 running) |

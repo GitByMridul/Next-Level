@@ -20,22 +20,40 @@
   @let t = today()!;
   @let clear = t.dailyClear;
 
+  <div class="today-layout">
+  @if (ladder(); as l) {
+    <app-ladder-panel class="today-ladder" [ladder]="l" />
+  }
   <div class="page">
     <header class="page-head today-head">
       <div>
         <p class="meta">{{ t.today | localDate: 'long' }}</p>
         <h1>Today</h1>
+        @if (s.contract; as c) {
+          <p class="meta">
+            @if (c.completed) { Contract complete. <a class="link-button" routerLink="/pact">Sign the next one</a> }
+            @else { Contract day {{ c.dayNumber }} of {{ c.days }} }
+          </p>
+        }
       </div>
       @if (s.mainGoal) {
         <p class="goal"><span class="goal__label">Working toward</span>{{ s.mainGoal }}</p>
       }
     </header>
 
-    @if (s.streak.penaltyActive) {
-      <section class="well penalty" role="status" aria-labelledby="penalty-title">
-        <h2 id="penalty-title">New streak, same you</h2>
-        <p>Yesterday slipped by, so the streak starts over. Nothing else is lost: your {{ s.totalXp | number }} XP and level {{ s.level }} stay. One daily quest today starts the next run.</p>
-      </section>
+    @if (ladder(); as l) {
+      @if (l.lastDayChange < 0 && !s.streak.completedToday) {
+        <section class="well penalty" role="alert" aria-labelledby="penalty-title">
+          <h2 id="penalty-title">Penalty: {{ l.lastDayChange }} power</h2>
+          <p>
+            {{ l.missedInARow === 1 ? 'You missed yesterday.' : 'You have missed ' + l.missedInARow + ' days in a row.' }}
+            You are #{{ l.position }} now. Miss today too and lose <strong>{{ l.nextMissPenalty }} more</strong>.
+            One daily quest stops the bleeding; a Daily Clear wins power back.
+          </p>
+        </section>
+      } @else if (!s.streak.completedToday) {
+        <p class="stake meta" role="status">At stake today: <strong>−{{ l.nextMissPenalty }} power</strong> if no daily quest gets done.</p>
+      }
     }
 
     <section class="hud" aria-label="Progress">
@@ -178,6 +196,27 @@
       </section>
     }
 
+    @if (sideQuest(); as sq) {
+      <section class="section" aria-labelledby="side-title">
+        <div class="section-head">
+          <h2 id="side-title">Side quest</h2>
+          <p class="meta">Quick win, about 5 to 15 minutes</p>
+        </div>
+        <div class="side card" aria-live="polite">
+          <div>
+            <p class="quest__title">{{ sq.title }}</p>
+            <p class="meta">{{ sq.why }}</p>
+          </div>
+          <div class="side__actions">
+            <button type="button" class="btn btn--ghost" (click)="rollSideQuest()">Roll another</button>
+            <button type="button" class="btn btn--primary" [disabled]="takingSide()" (click)="takeSideQuest(sq)">Take it, {{ sq.xpReward }} XP</button>
+          </div>
+        </div>
+      </section>
+    }
+
+    <app-progress-chart class="section" aria-labelledby="progress-title" />
+
     @if (trials().length > 0) {
       <section class="section" aria-labelledby="trials-title">
         <div class="section-head">
@@ -232,6 +271,7 @@
         }
       </section>
     }
+  </div>
   </div>
 }
 

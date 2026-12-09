@@ -8,9 +8,12 @@ import {
   Completion,
   GoalOption,
   HistoryQuery,
+  Ladder,
   OnboardingInput,
   Paged,
   PlayerSummary,
+  Progress,
+  ProgressRange,
   Quest,
   QuestInput,
   TodayResponse,
@@ -73,6 +76,18 @@ export class ApiService {
 
   weeklyInsight(): Observable<WeeklyInsight> {
     return this.http.get<WeeklyInsight>('/api/insights/weekly');
+  }
+
+  progress(range: ProgressRange): Observable<Progress> {
+    return this.http.get<Progress>('/api/insights/progress', { params: { range } });
+  }
+
+  ladder(): Observable<Ladder> {
+    return this.http.get<Ladder>('/api/me/ladder');
+  }
+
+  acceptContract(days: number): Observable<void> {
+    return this.http.post<void>('/api/me/contract', { days });
   }
 
   onboardingGoals(): Observable<{ goals: GoalOption[] }> {

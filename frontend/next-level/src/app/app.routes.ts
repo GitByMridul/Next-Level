@@ -18,6 +18,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/welcome/welcome-page').then((m) => m.WelcomePage),
   },
   {
+    // The rule book and the contract: after the questionnaire, and again when a contract ends.
+    path: 'pact',
+    canActivate: [authGuard],
+    title: 'Rule book | Next Level',
+    loadComponent: () => import('./features/pact/pact-page').then((m) => m.PactPage),
+  },
+  {
     path: '',
     component: Shell,
     canActivate: [authGuard],
