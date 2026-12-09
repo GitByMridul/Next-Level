@@ -104,6 +104,7 @@ frontend/next-level/src/app/
 | POST, DELETE | `/api/quests/{id}/complete` | Complete for a date (idempotent); undo |
 | GET | `/api/history?skip&take&sort&category&from&to` | Paged, sorted, filtered completion log |
 | GET | `/api/insights/weekly` | Weekly summary and suggested quests |
+| GET, POST | `/api/onboarding` | Goal catalog for the welcome questionnaire; answer it once (409 after) |
 | GET | `/api/trials` | Running trials with progress, plus the trial library |
 | POST | `/api/trials/{key}/start` | Start a trial (max 3 running) |
 | POST | `/api/trials/active/{id}/claim` | Claim the XP of a finished trial (idempotent) |

@@ -22,17 +22,18 @@ export class AuthService {
     return this.isLoggedIn() ? this.session()!.token : null;
   }
 
-  login(email: string, password: string): Observable<void> {
+  /** Emits whether the player has finished the welcome questionnaire, so the caller knows where to go next. */
+  login(email: string, password: string): Observable<boolean> {
     return this.http.post<AuthResponse>('/api/auth/login', { email, password }).pipe(
       tap((response) => this.store(response)),
-      map(() => undefined),
+      map((response) => response.onboarded),
     );
   }
 
-  register(input: { email: string; password: string; displayName: string; timeZoneId: string }): Observable<void> {
+  register(input: { email: string; password: string; displayName: string; timeZoneId: string }): Observable<boolean> {
     return this.http.post<AuthResponse>('/api/auth/register', input).pipe(
       tap((response) => this.store(response)),
-      map(() => undefined),
+      map((response) => response.onboarded),
     );
   }
 

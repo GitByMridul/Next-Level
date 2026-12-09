@@ -56,14 +56,14 @@ export class LoginPage {
     }
 
     const { email, password, displayName, timeZoneId } = this.form.getRawValue();
-    const request: Observable<void> = this.mode() === 'login'
+    const request: Observable<boolean> = this.mode() === 'login'
       ? this.auth.login(email, password)
       : this.auth.register({ email, password, displayName, timeZoneId });
 
     this.submitting.set(true);
     this.error.set(null);
     request.subscribe({
-      next: () => void this.router.navigate(['/']),
+      next: (onboarded) => void this.router.navigate([onboarded ? '/' : '/welcome']),
       error: (err: unknown) => {
         this.error.set(errorMessage(err, 'Could not sign you in. Try again.'));
         this.submitting.set(false);

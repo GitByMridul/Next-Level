@@ -81,7 +81,7 @@ public class AuthService(
     private AuthResponse CreateAuthResponse(Player player)
     {
         var (token, expires) = tokens.CreateToken(player);
-        return new AuthResponse(token, expires, player.DisplayName);
+        return new AuthResponse(token, expires, player.DisplayName, player.OnboardedAtUtc is not null);
     }
 
     private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();

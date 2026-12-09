@@ -1,0 +1,109 @@
+<main class="welcome">
+  <header class="welcome__bar">
+    <button type="button" class="link-button" [style.visibility]="step() > 0 ? 'visible' : 'hidden'" (click)="back()">Back</button>
+    <div class="welcome__progress" role="progressbar" aria-label="Questions answered"
+         aria-valuemin="1" [attr.aria-valuemax]="lastStep + 1" [attr.aria-valuenow]="step() + 1">
+      @for (n of [0, 1, 2, 3]; track n) { <span [class.is-done]="n <= step()"></span> }
+    </div>
+    <button type="button" class="link-button" [disabled]="submitting()" (click)="skip()">Skip</button>
+  </header>
+
+  @if (loadError()) {
+    <section class="welcome__body" role="alert">
+      <h1 id="welcome-title" tabindex="-1">Something went wrong</h1>
+      <p class="welcome__lead">{{ loadError() }} You can skip and set up quests later.</p>
+    </section>
+  } @else if (!catalog()) {
+    <div class="welcome__body" aria-busy="true" aria-label="Loading">
+      <div class="skeleton" style="height: 320px"></div>
+    </div>
+  } @else {
+    <section class="welcome__body" aria-labelledby="welcome-title">
+      @switch (step()) {
+        @case (0) {
+          <h1 id="welcome-title" tabindex="-1">What do you want to level up?</h1>
+          <p class="welcome__lead">Pick the areas that matter right now. Each one grows its own stat.</p>
+          <ul class="choices" role="list">
+            @for (category of categories; track category) {
+              <li>
+                <button type="button" class="choice" [attr.data-category]="category"
+                        [attr.aria-pressed]="areas().has(category)" (click)="toggleArea(category)">
+                  <span class="choice__icon"><app-stat-glyph [category]="category" /></span>
+                  <span class="choice__text">
+                    <span class="choice__title">{{ statNames[category] }}</span>
+                    <span class="choice__hint">{{ areaHints[category] }}</span>
+                  </span>
+                  <span class="choice__tick" aria-hidden="true"></span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+
+        @case (1) {
+          <h1 id="welcome-title" tabindex="-1">How hard should it start?</h1>
+          <p class="welcome__lead">Start where you can win every day. Raise the bar once it feels routine.</p>
+          <div class="tabs" role="radiogroup" aria-label="Pace">
+            @for (p of paces; track p.value) {
+              <button type="button" role="radio" class="tab" [attr.aria-checked]="pace() === p.value" (click)="pace.set(p.value)">{{ p.label }}</button>
+            }
+          </div>
+          @for (p of paces; track p.value) {
+            @if (pace() === p.value) { <p class="welcome__note" aria-live="polite">{{ p.hint }}</p> }
+          }
+        }
+
+        @case (2) {
+          <h1 id="welcome-title" tabindex="-1">Pick your daily quests</h1>
+          <p class="welcome__lead">Specific beats vague: “Run 2 km”, not “get fit”. Three to five is a strong start.</p>
+          @for (group of goalGroups(); track group.category) {
+            <h2 class="choices__head" [attr.data-category]="group.category">
+              <app-stat-glyph [category]="group.category" />{{ statNames[group.category] }}
+            </h2>
+            <ul class="choices" role="list">
+              @for (goal of group.goals; track goal.key) {
+                @let s = stepFor(goal, pace());
+                <li>
+                  <button type="button" class="choice" [attr.aria-pressed]="picked().has(goal.key)" (click)="toggleGoal(goal.key)">
+                    <span class="choice__text">
+                      <span class="choice__title">{{ s.title }}</span>
+                    </span>
+                    <span class="choice__xp num">{{ goal.xpReward }} XP</span>
+                    <span class="choice__tick" aria-hidden="true"></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          <p class="welcome__note">{{ chosenKeys().length }} picked. You can change or add quests any time.</p>
+        }
+
+        @case (3) {
+          <h1 id="welcome-title" tabindex="-1">What’s the big goal?</h1>
+          <p class="welcome__lead">The one thing these quests build toward. It stays at the top of your day.</p>
+          <div class="field">
+            <label for="main-goal" class="visually-hidden">Big goal</label>
+            <input id="main-goal" class="input welcome__input" type="text" maxlength="120" autocomplete="off"
+                   placeholder="e.g. Run a 10k by June" [value]="mainGoal()" (input)="mainGoal.set($any($event.target).value)"
+                   (keydown.enter)="next()">
+            <span class="field__hint">Optional, up to 120 characters.</span>
+          </div>
+          <ul class="rules" role="list">
+            <li><strong>Missed a day?</strong> Your streak restarts. Your XP and level never go down.</li>
+            <li><strong>Big milestone coming?</strong> Take it on as a Trial and earn a bonus.</li>
+          </ul>
+        }
+      }
+
+      @if (error()) {
+        <p class="welcome__error" role="alert">{{ error() }}</p>
+      }
+    </section>
+
+    <footer class="welcome__footer">
+      <button type="button" class="btn btn--primary welcome__next" [disabled]="!canContinue() || submitting()" (click)="next()">
+        @if (submitting()) { Saving… } @else if (step() === lastStep) { Start my first day } @else { Continue }
+      </button>
+    </footer>
+  }
+</main>

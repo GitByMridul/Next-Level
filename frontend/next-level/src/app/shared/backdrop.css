@@ -51,9 +51,10 @@
 
 .wallpaper-tint {
   inset: 0;
+  /* A deeper, even dim (like an iOS wallpaper behind widgets): the cards' blur does the rest. */
   background:
-    linear-gradient(to bottom, color-mix(in oklab, var(--sky-top) 70%, transparent), color-mix(in oklab, var(--sky-top) 25%, transparent) 35%, color-mix(in oklab, var(--sky-top) 45%, transparent)),
-    radial-gradient(ellipse at center, transparent 50%, color-mix(in oklab, var(--sky-top) 55%, transparent));
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-bg) 78%, transparent), color-mix(in oklab, var(--color-bg) 50%, transparent) 40%, color-mix(in oklab, var(--color-bg) 70%, transparent)),
+    radial-gradient(ellipse at center, transparent 45%, color-mix(in oklab, var(--color-bg) 60%, transparent));
 }
 
 /* Night sky, lit from below by the city. */

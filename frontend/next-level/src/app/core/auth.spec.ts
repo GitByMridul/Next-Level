@@ -31,7 +31,7 @@ describe('AuthService + authInterceptor', () => {
 
   it('stores the session after login', () => {
     auth.login('max@example.com', 'Password123!').subscribe();
-    httpMock.expectOne('/api/auth/login').flush({ token: 'abc', expiresAtUtc: future, displayName: 'Max' });
+    httpMock.expectOne('/api/auth/login').flush({ token: 'abc', expiresAtUtc: future, displayName: 'Max', onboarded: true });
 
     expect(auth.isLoggedIn()).toBe(true);
     expect(auth.displayName()).toBe('Max');
@@ -40,7 +40,7 @@ describe('AuthService + authInterceptor', () => {
 
   it('adds the bearer token to API calls', () => {
     auth.login('max@example.com', 'Password123!').subscribe();
-    httpMock.expectOne('/api/auth/login').flush({ token: 'abc', expiresAtUtc: future, displayName: 'Max' });
+    httpMock.expectOne('/api/auth/login').flush({ token: 'abc', expiresAtUtc: future, displayName: 'Max', onboarded: true });
 
     http.get('/api/me').subscribe();
     const request = httpMock.expectOne('/api/me');
@@ -50,7 +50,7 @@ describe('AuthService + authInterceptor', () => {
   });
 
   it('treats an expired token as logged out', () => {
-    localStorage.setItem('next-level.session', JSON.stringify({ token: 'old', expiresAtUtc: '2000-01-01T00:00:00Z', displayName: 'Max' }));
+    localStorage.setItem('next-level.session', JSON.stringify({ token: 'old', expiresAtUtc: '2000-01-01T00:00:00Z', displayName: 'Max', onboarded: true }));
     const fresh = TestBed.runInInjectionContext(() => new AuthService());
 
     expect(fresh.isLoggedIn()).toBe(false);
@@ -61,7 +61,7 @@ describe('AuthService + authInterceptor', () => {
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     auth.login('max@example.com', 'Password123!').subscribe();
-    httpMock.expectOne('/api/auth/login').flush({ token: 'abc', expiresAtUtc: future, displayName: 'Max' });
+    httpMock.expectOne('/api/auth/login').flush({ token: 'abc', expiresAtUtc: future, displayName: 'Max', onboarded: true });
 
     http.get('/api/me').subscribe({ error: () => undefined });
     httpMock.expectOne('/api/me').flush(null, { status: 401, statusText: 'Unauthorized' });

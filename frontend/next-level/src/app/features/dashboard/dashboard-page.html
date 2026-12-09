@@ -21,10 +21,20 @@
   @let clear = t.dailyClear;
 
   <div class="page">
+    <header class="page-head today-head">
+      <div>
+        <p class="meta">{{ t.today | localDate: 'long' }}</p>
+        <h1>Today</h1>
+      </div>
+      @if (s.mainGoal) {
+        <p class="goal"><span class="goal__label">Working toward</span>{{ s.mainGoal }}</p>
+      }
+    </header>
+
     @if (s.streak.penaltyActive) {
       <section class="well penalty" role="status" aria-labelledby="penalty-title">
-        <h2 id="penalty-title">Streak reset</h2>
-        <p>You missed yesterday, so the streak starts over. Your {{ s.totalXp | number }} XP and level {{ s.level }} are kept. Finish one daily quest today to start a new streak.</p>
+        <h2 id="penalty-title">New streak, same you</h2>
+        <p>Yesterday slipped by, so the streak starts over. Nothing else is lost: your {{ s.totalXp | number }} XP and level {{ s.level }} stay. One daily quest today starts the next run.</p>
       </section>
     }
 
@@ -32,7 +42,7 @@
       <div class="hud__embers" aria-hidden="true">
         @for (n of [1, 2, 3, 4, 5, 6, 7]; track n) { <span></span> }
       </div>
-      <div class="hud__level">
+      <div class="hud__level card">
         <div class="hud__top">
           <div>
             <p class="hud__label">Level</p>
@@ -55,7 +65,7 @@
         </p>
       </div>
 
-      <div class="hud__streak">
+      <div class="hud__streak card">
         <p class="hud__label">Streak</p>
         <p class="figure hud__figure">{{ s.streak.current }}<span class="hud__unit">{{ s.streak.current === 1 ? 'day' : 'days' }}</span></p>
         <div class="heat" aria-hidden="true">
@@ -76,7 +86,7 @@
 
     <dl class="stats" aria-label="Stats">
       @for (stat of s.stats; track stat.category) {
-        <div class="stat" [attr.data-category]="stat.category">
+        <div class="stat card" [attr.data-category]="stat.category">
           <dt><app-stat-glyph [category]="stat.category" />{{ stat.name }}</dt>
           <dd class="figure stat__level">{{ stat.level }}</dd>
           <dd class="stat__bar" aria-hidden="true"><span [style.transform]="'scaleX(' + stat.xp / statMax() + ')'"></span></dd>
@@ -85,7 +95,7 @@
       }
     </dl>
 
-    <section class="band" [class.is-cleared]="clear.cleared" aria-labelledby="clear-title">
+    <section class="band card" [class.is-cleared]="clear.cleared" aria-labelledby="clear-title">
       <app-companion class="band__ember" [rank]="s.rank.current" [mood]="mood()" [size]="112" />
       <div class="band__body">
         <p class="band__name">Ember</p>
@@ -119,9 +129,6 @@
       <section class="section" [attr.aria-labelledby]="'group-' + group.frequency">
         <div class="section-head">
           <h2 [id]="'group-' + group.frequency">{{ group.title }}</h2>
-          @if (group.frequency === 'Daily') {
-            <p class="meta">{{ t.today | localDate: 'long' }}</p>
-          }
         </div>
 
         @if (group.items.length === 0) {
@@ -130,7 +137,7 @@
             <a class="btn btn--primary" routerLink="/quests">Add a quest</a>
           </div>
         } @else {
-          <ul class="quests" role="list">
+          <ul class="quests card" role="list">
             @for (item of group.items; track item.quest.id) {
               <li class="quest" [class.is-done]="item.isDone">
                 <button type="button" class="quest__check" [attr.aria-pressed]="item.isDone"
@@ -179,7 +186,7 @@
         </div>
         <ul class="trial-strip" role="list">
           @for (trial of trials(); track trial.id) {
-            <li class="trial-mini" [attr.data-status]="trial.status">
+            <li class="trial-mini card" [attr.data-status]="trial.status">
               <app-rank-badge [rank]="trial.rank" size="small" />
               <div class="trial-mini__body">
                 <p class="quest__title">{{ trial.title }}</p>
@@ -206,10 +213,10 @@
           <h2 id="week-title">Weekly review</h2>
           <p class="meta">{{ week.weekStart | localDate }} to {{ week.weekEnd | localDate }}</p>
         </div>
-        <p class="week__summary">{{ week.summary }}</p>
+        <p class="week__summary card">{{ week.summary }}</p>
 
         @if (week.suggestions.length > 0) {
-          <ul class="suggestions" role="list" aria-label="Suggested quests">
+          <ul class="suggestions card" role="list" aria-label="Suggested quests">
             @for (suggestion of week.suggestions; track suggestion.title) {
               <li class="suggestion">
                 <div>

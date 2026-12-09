@@ -32,6 +32,31 @@ export interface AuthResponse {
   token: string;
   expiresAtUtc: string;
   displayName: string;
+  /** False until the welcome questionnaire is answered or skipped. */
+  onboarded: boolean;
+}
+
+export type Pace = 'Gentle' | 'Steady' | 'Push';
+
+export interface GoalStep {
+  title: string;
+  target: number | null;
+}
+
+/** One goal the welcome questionnaire offers, in three difficulties. The catalog lives on the server. */
+export interface GoalOption {
+  key: string;
+  category: QuestCategory;
+  xpReward: number;
+  gentle: GoalStep;
+  steady: GoalStep;
+  push: GoalStep;
+}
+
+export interface OnboardingInput {
+  goals: string[];
+  pace: Pace;
+  mainGoal: string | null;
 }
 
 export interface Quest {
@@ -129,6 +154,7 @@ export interface PlayerSummary {
   rank: RankInfo;
   stats: Stat[];
   streak: Streak;
+  mainGoal: string | null;
 }
 
 export interface HistoryQuery {

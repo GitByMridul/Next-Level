@@ -16,5 +16,11 @@ public class Player
 
     public DateTime CreatedAtUtc { get; set; }
 
+    /// <summary>When the welcome questionnaire was answered (or skipped). Null = show it after login.</summary>
+    public DateTime? OnboardedAtUtc { get; set; }
+
+    /// <summary>The player's own words for what they are working toward, from the questionnaire.</summary>
+    public string? MainGoal { get; set; }
+
     public List<Quest> Quests { get; set; } = [];
 }

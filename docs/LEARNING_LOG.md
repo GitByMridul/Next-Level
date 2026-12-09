@@ -81,3 +81,18 @@ The rest of the app was written in one go so it could be used right away. Each e
 - **Files:** `shared/companion.*`, `shared/rank-badge.*`, `shared/stat-glyph.ts`, `features/dashboard/*`, `shared/celebration-dialog.*`
 - **Concepts:** presentational components (inputs in, no services); host bindings (`[attr.data-mood]`) drive CSS states; `@switch` inside SVG; CSS-only animation on SVG with `transform-box: view-box`; a `computed` that turns state into one next-step sentence; `prefers-reduced-motion` turns it all off.
 - **Interview:** Smart vs presentational components? Why animate `transform`/`opacity` and not `width`/`top`?
+
+### M12: iOS-style redesign and the welcome questionnaire (2026-12-09)
+- **Files:** `Game/GoalCatalog.cs`, `Controllers/OnboardingController.cs`, `Dtos/Onboarding/*`, `PlayerService.CompleteOnboardingAsync`, migration `Onboarding`; frontend `features/welcome/*`, `styles/tokens.css`, `styles.css`, `shell/*`
+- **Concepts:**
+  - The goal catalog lives on the server. The client sends only keys, so it can never create an invalid quest.
+  - A one-time action returns 409 the second time. Repeating it would wipe quests set up since.
+  - Data migration inside a schema migration: `migrationBuilder.Sql(...)` marks existing players as onboarded.
+  - One `SaveChanges` = one transaction: the starter quests are never deleted without the new ones being added.
+  - The login response carries `onboarded`, so routing needs no extra request and no guard.
+  - CSS: design tokens make a full restyle mostly a token change. `backdrop-filter` creates a containing block for `position: fixed` children (the phone tab bar bug).
+- **Interview:**
+  - Is POST /api/onboarding idempotent? Should it be?
+  - Why validate goal keys on the server when the UI only offers valid ones?
+  - How do you change data, not just schema, in an EF Core migration?
+

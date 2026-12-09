@@ -6,8 +6,10 @@ using NextLevel.Api.Dtos.Completions;
 using NextLevel.Api.Dtos.History;
 using NextLevel.Api.Dtos.Insights;
 using NextLevel.Api.Dtos.Me;
+using NextLevel.Api.Dtos.Onboarding;
 using NextLevel.Api.Dtos.Quests;
 using NextLevel.Api.Dtos.Trials;
+using NextLevel.Api.Game;
 using NextLevel.Api.Models;
 using NextLevel.Api.Tests.Support;
 
@@ -61,6 +63,47 @@ public class ApiTests(NextLevelApiFactory factory) : IClassFixture<NextLevelApiF
         Assert.Equal(0, me.TotalXp);
         Assert.Equal(4, me.Stats.Count);
         Assert.Equal(4, quests!.Count);
+    }
+
+    [Fact]
+    public async Task Register_IsNotOnboarded_UntilQuestionnaireIsAnswered()
+    {
+        var register = await factory.CreateClient().PostAsJsonAsync("/api/auth/register", new RegisterRequest
+        {
+            Email = $"new-{Guid.NewGuid():N}@example.com",
+            Password = "Password123!",
+            DisplayName = "Newcomer",
+        });
+        var auth = await register.Content.ReadFromJsonAsync<AuthResponse>(Json);
+
+        Assert.False(auth!.Onboarded);
+    }
+
+    [Fact]
+    public async Task Onboarding_ReplacesStarterQuests_WithPickedGoals_Once()
+    {
+        var client = await factory.CreateAuthenticatedClientAsync();
+        var answers = new OnboardingRequest { Goals = ["run", "read"], Pace = Pace.Gentle, MainGoal = "  Run a 10k  " };
+
+        var first = await client.PostAsJsonAsync("/api/onboarding", answers, Json);
+        var second = await client.PostAsJsonAsync("/api/onboarding", answers, Json);
+        var quests = await client.GetFromJsonAsync<List<QuestResponse>>("/api/quests", Json);
+        var me = await client.GetFromJsonAsync<PlayerSummaryResponse>("/api/me", Json);
+
+        Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+        Assert.Equal(["Read 10 pages", "Run 1 km"], quests!.Select(q => q.Title).Order());
+        Assert.Equal("Run a 10k", me!.MainGoal);
+    }
+
+    [Fact]
+    public async Task Onboarding_WithUnknownGoal_Returns400()
+    {
+        var client = await factory.CreateAuthenticatedClientAsync();
+
+        var response = await client.PostAsJsonAsync("/api/onboarding", new OnboardingRequest { Goals = ["fly"] }, Json);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

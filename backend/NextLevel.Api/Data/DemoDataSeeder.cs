@@ -25,6 +25,8 @@ public static class DemoDataSeeder
             DisplayName = "Demo Player",
             TimeZoneId = "Asia/Kolkata",
             CreatedAtUtc = now.AddDays(-30),
+            OnboardedAtUtc = now.AddDays(-30),
+            MainGoal = "Land an Angular + .NET role",
         };
         player.PasswordHash = hasher.HashPassword(player, DemoPassword);
 

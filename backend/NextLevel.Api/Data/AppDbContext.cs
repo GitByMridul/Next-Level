@@ -31,6 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             player.Property(p => p.Email).HasMaxLength(256);
             player.Property(p => p.DisplayName).HasMaxLength(40);
             player.Property(p => p.TimeZoneId).HasMaxLength(64);
+            player.Property(p => p.MainGoal).HasMaxLength(120);
         });
 
         modelBuilder.Entity<Quest>(quest =>

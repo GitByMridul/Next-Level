@@ -16,7 +16,8 @@ public record PlayerSummaryResponse(
     int XpForNextLevel,
     RankResponse Rank,
     IReadOnlyList<StatResponse> Stats,
-    StreakResponse Streak);
+    StreakResponse Streak,
+    string? MainGoal);
 
 /// <param name="NextRankLevel">Level that unlocks the next rank; null at S.</param>
 public record RankResponse(PlayerRank Current, PlayerRank? Next, int? NextRankLevel);

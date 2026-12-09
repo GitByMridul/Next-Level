@@ -4,15 +4,16 @@ The visual system for Next Level. AI agents and contributors read this before ch
 
 ## Mood
 
-Neon noir: a rain-soaked Japanese night city behind the UI. Deep indigo night, one hot-magenta accent, cyan for focus and signage, neon-bright hues per stat. The city is lively at the edges and calm behind the content.
+iOS, dark mode: calm, minimal, native-feeling. Large bold titles, translucent blurred materials over a dimmed wallpaper, inset-grouped cards, one violet accent. The game (levels, ranks, Ember, stat colours) lives inside that calm frame.
 
 ## Colour
 
 | Token | Value | Use |
 |---|---|---|
-| `--color-paper` / `-2` / `-3` | `oklch(17% / 21.5% / 27% 0.04 285)` | Surfaces, from base to raised |
-| `--color-ink` / `-2` / `--color-muted` | `oklch(96% / 86% / 74%)` | Text, secondary text, labels |
-| `--color-accent` | `oklch(70% 0.24 350)` hot magenta | Primary buttons, done checks, Daily Clear |
+| `--color-bg`, `--color-paper` / `-2` / `-3` | `oklch(13% / 16% / 21% / 27%, violet tint)` | iOS system backgrounds, base to raised |
+| `--color-fill` / `-strong` | white at 7% / 12% | Inputs, gray buttons, segmented control, hover |
+| `--color-ink` / `-2` / `--color-muted` | `oklch(98% / 88% / 72%)` | Label, secondary label, tertiary |
+| `--color-accent` | `oklch(55% 0.22 290)` violet (white text passes 4.5:1) | Primary buttons, done checks; `--color-link` is its lighter tint for text buttons |
 | `--color-focus` | `oklch(84% 0.14 200)` cyan | Focus rings |
 | `--heat-1` to `--heat-6` | violet to magenta to white-hot | Streak, XP bar, rank emblems, Ember |
 | `--stat-body` / `-mind` / `-career` / `-discipline` | red / cyan / gold / green | Stat icons and bars |
@@ -33,9 +34,9 @@ Decorative only (`aria-hidden`); rain and all motion stop under reduced motion.
 
 ## Type
 
-- Display: Chakra Petch 600 (techy sans) for figures and headings.
-- Body: Geist, 16px minimum. Labels sentence case, never tracked capitals.
-- Signs: Noto Sans JP 700, loaded only for the sign glyphs (`&text=` subset).
+- One family: SF Pro on Apple devices (`-apple-system`), Inter everywhere else. Titles 700 with tight tracking (-0.022em); body 400/500, 16px minimum.
+- Large titles (`--text-large-title`) open each page. Labels sentence case, never tracked capitals.
+- Signs (generated city only): Noto Sans JP 700, `&text=` subset.
 
 ## Characters and emblems
 
@@ -54,6 +55,8 @@ Original artwork only: no references to existing games, anime or apps.
 
 ## Layout
 
-- App container 1120px, one column of sections, generous spacing.
-- No card inside a card. Hairline rules (`--color-rule`) separate rows.
-- Mobile first-class at 375px: HUD stacks, the companion centres.
+- App container 1120px. No big sheet: every block is its own material card (`.card` / `.well`, `--radius-card` 22px) on the dimmed wallpaper, like an iOS grouped list.
+- Lists and tables are inset-grouped: one card, hairlines between rows, none after the last.
+- Controls: pill buttons (filled accent or tinted gray `btn--ghost`), filled borderless inputs, iOS segmented control (`.tabs` / `.tab`), round checkmarks.
+- Navigation: a segmented control in the translucent top bar; on phones (< 40rem) a bottom tab bar with icons.
+- Mobile first-class at 375px.

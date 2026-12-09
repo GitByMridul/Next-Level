@@ -11,6 +11,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
   },
   {
+    // Full screen, outside the shell: the questionnaire right after sign-up.
+    path: 'welcome',
+    canActivate: [authGuard],
+    title: 'Welcome | Next Level',
+    loadComponent: () => import('./features/welcome/welcome-page').then((m) => m.WelcomePage),
+  },
+  {
     path: '',
     component: Shell,
     canActivate: [authGuard],

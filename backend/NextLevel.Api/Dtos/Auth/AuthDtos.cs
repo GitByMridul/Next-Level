@@ -27,4 +27,5 @@ public record LoginRequest
     public string Password { get; init; } = string.Empty;
 }
 
-public record AuthResponse(string Token, DateTime ExpiresAtUtc, string DisplayName);
+/// <param name="Onboarded">False until the welcome questionnaire is done; the client routes to it.</param>
+public record AuthResponse(string Token, DateTime ExpiresAtUtc, string DisplayName, bool Onboarded);

@@ -6,7 +6,9 @@ import {
   ClaimTrialResult,
   CompleteResult,
   Completion,
+  GoalOption,
   HistoryQuery,
+  OnboardingInput,
   Paged,
   PlayerSummary,
   Quest,
@@ -71,6 +73,14 @@ export class ApiService {
 
   weeklyInsight(): Observable<WeeklyInsight> {
     return this.http.get<WeeklyInsight>('/api/insights/weekly');
+  }
+
+  onboardingGoals(): Observable<{ goals: GoalOption[] }> {
+    return this.http.get<{ goals: GoalOption[] }>('/api/onboarding');
+  }
+
+  completeOnboarding(input: OnboardingInput): Observable<void> {
+    return this.http.post<void>('/api/onboarding', input);
   }
 
   trials(): Observable<TrialBoard> {
