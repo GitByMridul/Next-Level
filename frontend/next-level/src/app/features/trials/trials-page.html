@@ -1,0 +1,112 @@
+<div class="page">
+  <div class="page-head">
+    <div class="trials-intro">
+      <h1>Trials</h1>
+      <p class="meta">Multi-day challenges. Your quests fill them in automatically.</p>
+    </div>
+    @if (board(); as b) {
+      <div class="trials-rank">
+        <app-rank-badge [rank]="b.rank" />
+        <p class="meta">Your rank opens trials up to one rank above it.</p>
+      </div>
+    }
+  </div>
+
+  @if (message()) {
+    <p class="well trials-message" role="status">{{ message() }}</p>
+  }
+
+  @if (loadError()) {
+    <div class="well notice notice--error" role="alert">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="btn btn--ghost" (click)="load()">Try again</button>
+    </div>
+  } @else if (!board()) {
+    <div class="skeleton" style="height: 200px" aria-busy="true" aria-label="Loading trials"></div>
+    <div class="skeleton" style="height: 360px"></div>
+  } @else {
+    @let b = board()!;
+
+    <section class="section" aria-labelledby="running-title">
+      <div class="section-head">
+        <h2 id="running-title">Running</h2>
+        <p class="meta">{{ slotsLeft() }} of {{ b.maxActive }} slots free</p>
+      </div>
+
+      @if (b.active.length === 0) {
+        <p class="meta">No trial running. Pick one below: an E-rank trial takes three days.</p>
+      } @else {
+        <ul class="running" role="list">
+          @for (trial of b.active; track trial.id) {
+            <li class="run" [attr.data-status]="trial.status">
+              <app-rank-badge [rank]="trial.rank" />
+              <div class="run__body">
+                <div class="run__head">
+                  <h3>{{ trial.title }}</h3>
+                  <p class="meta num">{{ trial.progress }} of {{ trial.target }}</p>
+                </div>
+                <div class="run__track" role="progressbar" [attr.aria-label]="trial.title + ' progress'"
+                     aria-valuemin="0" [attr.aria-valuemax]="trial.target" [attr.aria-valuenow]="trial.progress">
+                  <div class="run__fill" [style.transform]="'scaleX(' + trial.progress / trial.target + ')'"></div>
+                </div>
+                <p class="meta">
+                  @switch (trial.status) {
+                    @case ('ReadyToClaim') { Complete. Claim your {{ trial.xpReward }} XP. }
+                    @case ('Failed') { Ended {{ trial.endDate | localDate }} short of the goal. Drop it, or start it again from the library. }
+                    @default { {{ trial.description }} {{ trial.daysLeft }} {{ trial.daysLeft === 1 ? 'day' : 'days' }} left, ends {{ trial.endDate | localDate }}. }
+                  }
+                </p>
+              </div>
+              <div class="run__actions">
+                @if (trial.status === 'ReadyToClaim') {
+                  <button type="button" class="btn btn--primary" [disabled]="isBusy('claim-' + trial.id)" (click)="claim(trial)">Claim {{ trial.xpReward }} XP</button>
+                } @else {
+                  <button type="button" class="link-button" [disabled]="isBusy('drop-' + trial.id)" (click)="drop(trial)">
+                    {{ trial.status === 'Failed' ? 'Dismiss' : 'Drop' }}<span class="visually-hidden"> {{ trial.title }}</span>
+                  </button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @for (tier of tiers(); track tier.rank) {
+      <section class="section" [attr.aria-labelledby]="'tier-' + tier.rank">
+        <div class="section-head tier-head">
+          <h2 [id]="'tier-' + tier.rank" class="tier-title">
+            <app-rank-badge aria-hidden="true" [rank]="tier.rank" [dim]="tier.trials[0].locked" />Rank {{ tier.rank }}
+          </h2>
+        </div>
+        <ul class="library" role="list">
+          @for (trial of tier.trials; track trial.key) {
+            <li class="card-row" [class.is-locked]="trial.locked">
+              <app-rank-badge [rank]="trial.rank" size="small" [dim]="trial.locked" />
+              <div class="card-row__body">
+                <h3>{{ trial.title }}</h3>
+                <p class="meta">{{ trial.description }}</p>
+                <p class="meta card-row__facts">
+                  <span>{{ goalText(trial) }} in {{ trial.durationDays }} days</span>
+                  <span class="num">{{ trial.xpReward }} XP</span>
+                  @if (trial.timesCleared > 0) { <span>Cleared {{ trial.timesCleared }}×</span> }
+                </p>
+              </div>
+              <div class="card-row__action">
+                @if (trial.locked) {
+                  <p class="meta">Opens at rank {{ unlockRank(tier.rank) }}</p>
+                } @else if (trial.inProgress) {
+                  <p class="meta">Running</p>
+                } @else {
+                  <button type="button" class="btn btn--ghost" [disabled]="isBusy(trial.key) || slotsLeft() <= 0" (click)="start(trial)">
+                    Start<span class="visually-hidden"> {{ trial.title }}</span>
+                  </button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</div>

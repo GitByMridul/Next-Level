@@ -24,3 +24,5 @@ About 1 to 2 hours a day. Each day: read the files, run the thing, answer the qu
 | 18 | AI bridge | `Services/Insights/*` | Write a second `IQuestSuggester` and swap it in `Program.cs` |
 | 19 | Deploy | `Dockerfile`, `docs/HOSTING.md` | Deploy to one free host and put the link in the README |
 | 20 | Final review | everything | Record yourself doing the demo script in under 5 minutes |
+| 21 | Game loop backend | `Game/Ranks.cs`, `Game/Trials.cs`, `TrialService`, their tests | Add a new E-rank trial to the catalog with a test |
+| 22 | Game loop frontend | `celebration.service.ts`, `focus.service.ts`, `features/trials/*` | Explain how the moment queue works; add a 60-minute focus length |

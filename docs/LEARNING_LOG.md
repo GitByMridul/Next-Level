@@ -63,3 +63,21 @@ The rest of the app was written in one go so it could be used right away. Each e
 ### M9: Ship
 - **Files:** `README.md`, `Dockerfile`, `scripts/start.sh`, `docs/HOSTING.md`, `docs/DEMO_SCRIPT.md`
 - **Concepts:** one deployable (API serves the SPA from `wwwroot`); multi-stage Docker builds; configuration via environment variables (`Jwt__SigningKey`).
+
+### M10: Game loop (ranks, Daily Clear, trials, focus, moments)
+- **Files:** `Game/Ranks.cs`, `Game/ProgressChange.cs`, `Game/DailyClear.cs`, `Game/Trials.cs`, `Services/CompletionService.cs`, `Services/TrialService.cs`, `Controllers/TrialsController.cs`, migration `RanksDailyClearTrials`; frontend `core/celebration.service.ts`, `core/focus.service.ts`, `shared/tick-number.ts`, `shared/celebration-dialog.*`, `shell/focus-bar.*`, `features/trials/*`
+- **Concepts:**
+  - Static rules live in code (`TrialCatalog`). The database stores only what happened (`PlayerTrial`, `DailyClear`).
+  - Idempotent bonus: a unique index plus catching the violation. Detach the failed entity so the `DbContext` stays usable.
+  - Idempotent claim: a conditional `ExecuteUpdate` (`WHERE State = Active`). Only one request can change the row, and only that request awards XP.
+  - `ProgressChange.Between(before, after)` is a pure function that tells the UI when to celebrate.
+  - Frontend: a signal-based queue of moments, a native `<dialog>`, a `requestAnimationFrame` number ticker, and a timer stored in `localStorage` with an absolute `endsAt` so it survives a page reload. Animations use only `transform` and `opacity`.
+- **Interview:**
+  - Two "claim" requests arrive at the same time. How do you award XP only once?
+  - Why store `endsAt` instead of "seconds remaining"?
+  - Rules in code or in the database: what are the trade-offs?
+
+### M11: Liveliness (Ember, rank emblems, stat glyphs, motion)
+- **Files:** `shared/companion.*`, `shared/rank-badge.*`, `shared/stat-glyph.ts`, `features/dashboard/*`, `shared/celebration-dialog.*`
+- **Concepts:** presentational components (inputs in, no services); host bindings (`[attr.data-mood]`) drive CSS states; `@switch` inside SVG; CSS-only animation on SVG with `transform-box: view-box`; a `computed` that turns state into one next-step sentence; `prefers-reduced-motion` turns it all off.
+- **Interview:** Smart vs presentational components? Why animate `transform`/`opacity` and not `width`/`top`?

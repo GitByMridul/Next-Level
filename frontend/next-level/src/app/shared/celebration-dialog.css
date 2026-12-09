@@ -1,0 +1,180 @@
+.moment {
+  width: min(420px, calc(100% - 2 * var(--space-lg)));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.moment::backdrop {
+  background: color-mix(in oklab, var(--color-paper) 80%, transparent);
+  animation: moment-fade var(--dur-long) var(--ease-out);
+}
+
+.moment[open] .moment__panel {
+  animation: moment-in var(--dur-long) var(--ease-out);
+}
+
+.moment__panel {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xl) var(--space-xl) var(--space-xl);
+  text-align: center;
+}
+
+/* A slow heat bloom behind the figure: transform and opacity only. */
+.moment__glow {
+  position: absolute;
+  inset: -40% -20% auto;
+  height: 320px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--heat-3) 45%, transparent), transparent);
+  opacity: 0;
+  transform: scale(0.6);
+  animation: moment-glow 900ms var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+.moment__panel[data-kind='rank'] .moment__glow {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--heat-5) 45%, transparent), transparent);
+}
+
+.moment__figure {
+  position: relative;
+  font-size: 6rem;
+  animation: moment-rise 700ms var(--ease-out) both;
+}
+
+.moment__unit {
+  font-size: var(--text-2xl);
+}
+
+.moment__badge {
+  position: relative;
+  animation: moment-rise 700ms var(--ease-out) both;
+}
+
+.moment__headline {
+  position: relative;
+  max-width: 20ch;
+  font-size: var(--text-3xl);
+  text-wrap: balance;
+}
+
+.moment__detail {
+  position: relative;
+  max-width: 32ch;
+  color: var(--color-ink-2);
+}
+
+.moment__action {
+  position: relative;
+  margin-top: var(--space-md);
+  min-height: var(--hit);
+}
+
+/* The rank emblem lands with a slam; Ember cheers next to it. */
+.moment__panel[data-kind='rank'] .moment__badge {
+  animation: emblem-slam 900ms var(--ease-out) both;
+}
+
+.moment__ember {
+  position: relative;
+  margin-bottom: calc(-1 * var(--space-md));
+  animation: moment-rise 600ms var(--ease-out) both;
+}
+
+.moment__ember--small {
+  margin: calc(-1 * var(--space-sm)) 0 0;
+  animation-delay: 400ms;
+}
+
+.moment__figure {
+  animation-delay: 120ms;
+}
+
+.moment__sparks {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.moment__sparks span {
+  position: absolute;
+  bottom: -8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--heat-5);
+  opacity: 0;
+  animation: spark-up 1.8s var(--ease-out) infinite;
+}
+
+.moment__sparks span:nth-child(even) {
+  background: var(--heat-3);
+  animation-duration: 2.3s;
+}
+
+@keyframes spark-up {
+  0% { opacity: 0; transform: translateY(0) scale(1); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-360px) scale(0.4); }
+}
+
+@keyframes emblem-slam {
+  0% { opacity: 0; transform: scale(2.2) rotate(-12deg); }
+  55% { opacity: 1; transform: scale(0.92) rotate(2deg); }
+  75% { transform: scale(1.06); }
+  100% { transform: none; }
+}
+
+@keyframes moment-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes moment-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes moment-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.9);
+  }
+}
+
+@keyframes moment-glow {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moment__sparks {
+    display: none;
+  }
+
+  .moment__badge,
+  .moment__ember,
+  .moment__figure {
+    animation: none !important;
+  }
+
+  .moment__glow {
+    opacity: 1;
+    transform: none;
+  }
+}

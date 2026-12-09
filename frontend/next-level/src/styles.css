@@ -1,4 +1,4 @@
-/* Hallmark · shape: app screen · genre: atmospheric · theme: Kiln (deal 1/3, seed next-level-personal-life-rpg-4998·c69b355e·2026-12-08·r0)
+/* Hallmark · shape: app screen · genre: atmospheric · theme: Kiln reworked to Neon Noir by request (indigo night, magenta accent, neon city backdrop, Chakra Petch display) (deal 1/3, seed next-level-personal-life-rpg-4998·c69b355e·2026-12-08·r0)
  * nav: top bar, wordmark + three destinations + sign out · signature: the level figure over its heat-ramp XP track, the streak keyed to a heat step · states: loading, empty, error, full · kiln: ember
  * axes: dark/high-contrast-serif/warm · posture: full-palette · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H3 E3 S3 R3 V3 · weakest: S, stats were four equal tiles; set them as one hairline-split row of figures instead */
@@ -10,6 +10,14 @@
   --container-app: 1120px;
   --control-h: 40px;
   --hit: 44px;
+}
+
+/* Glass needs a solid fallback when the user asks for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--color-paper-2);
+    --glass-strong: var(--color-paper);
+  }
 }
 
 /* ---------- Page structure ---------- */
@@ -66,8 +74,11 @@
 /* ---------- Surfaces ---------- */
 
 .well {
-  background: var(--color-paper-2);
-  border: var(--rule-hair) solid var(--color-rule);
+  box-shadow: inset 0 1px 0 var(--glass-edge);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: var(--rule-hair) solid var(--glass-border);
   border-radius: var(--radius-well);
   padding: var(--space-lg);
 }

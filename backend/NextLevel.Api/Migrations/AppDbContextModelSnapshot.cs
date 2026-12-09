@@ -17,6 +17,32 @@ namespace NextLevel.Api.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("NextLevel.Api.Models.DailyClear", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BonusXp")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ClearedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("LocalDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId", "LocalDate")
+                        .IsUnique();
+
+                    b.ToTable("DailyClears");
+                });
+
             modelBuilder.Entity("NextLevel.Api.Models.Player", b =>
                 {
                     b.Property<int>("Id")
@@ -54,6 +80,47 @@ namespace NextLevel.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Players");
+                });
+
+            modelBuilder.Entity("NextLevel.Api.Models.PlayerTrial", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ClearedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TrialKey")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("XpAwarded")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId", "State");
+
+                    b.ToTable("PlayerTrials");
                 });
 
             modelBuilder.Entity("NextLevel.Api.Models.Quest", b =>
@@ -131,6 +198,24 @@ namespace NextLevel.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("QuestCompletions");
+                });
+
+            modelBuilder.Entity("NextLevel.Api.Models.DailyClear", b =>
+                {
+                    b.HasOne("NextLevel.Api.Models.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NextLevel.Api.Models.PlayerTrial", b =>
+                {
+                    b.HasOne("NextLevel.Api.Models.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("NextLevel.Api.Models.Quest", b =>

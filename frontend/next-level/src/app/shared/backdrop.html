@@ -1,0 +1,84 @@
+<img class="wallpaper" src="backgrounds/wallpaper.webp" alt="" decoding="async" [hidden]="!wallpaper()" (error)="wallpaper.set(false)" />
+
+@if (wallpaper()) {
+  <div class="mist mist--low"></div>
+  <div class="mist mist--high"></div>
+  <div class="wallpaper-tint"></div>
+  @for (p of petals; track $index) {
+    <span class="petal" [style.left]="p.left + '%'" [style.--size]="p.size + 'px'"
+          [style.animation-duration]="p.duration + 's'" [style.animation-delay]="p.delay + 's'"></span>
+  }
+} @else {
+  <div class="sky"></div>
+  <div class="smog"></div>
+
+  <svg class="city city--far" [attr.viewBox]="'0 0 ' + width + ' ' + height" preserveAspectRatio="xMidYMax slice">
+    @for (b of far; track b.x) {
+      <rect [attr.x]="b.x" [attr.y]="height - b.h" [attr.width]="b.w" [attr.height]="b.h" />
+      @if (b.antenna) {
+        <rect [attr.x]="b.x + b.w / 2 - 1" [attr.y]="height - b.h - 30" width="2" height="30" />
+        <circle class="beacon" [attr.cx]="b.x + b.w / 2" [attr.cy]="height - b.h - 31" r="2" />
+      }
+    }
+  </svg>
+
+  <svg class="city city--mid" [attr.viewBox]="'0 0 ' + width + ' ' + height" preserveAspectRatio="xMidYMax slice">
+    @for (b of mid; track b.x) {
+      <rect class="building" [attr.x]="b.x" [attr.y]="height - b.h" [attr.width]="b.w" [attr.height]="b.h" />
+      @for (w of b.windows; track $index) {
+        @if (w.lit) { <rect class="window" [attr.x]="w.x" [attr.y]="w.y" width="3" height="4" /> }
+      }
+    }
+  </svg>
+
+  <div class="haze"></div>
+
+  <svg class="city city--near" [attr.viewBox]="'0 0 ' + width + ' ' + height" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <filter id="neon-glow" x="-50%" y="-20%" width="200%" height="140%">
+        <feGaussianBlur stdDeviation="6" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+
+    @for (b of near; track b.x) {
+      <rect class="building" [attr.x]="b.x" [attr.y]="height - b.h" [attr.width]="b.w" [attr.height]="b.h" />
+      <rect class="roofline" [attr.x]="b.x" [attr.y]="height - b.h" [attr.width]="b.w" height="1.5" />
+      @for (w of b.windows; track $index) {
+        @if (w.lit) { <rect class="window" [attr.x]="w.x" [attr.y]="w.y" width="3" height="4" /> }
+      }
+    }
+
+    @for (s of signs; track s.x) {
+      <g class="sign" [attr.data-tone]="s.tone" [class.flicker]="s.flicker">
+        <rect class="sign__board" [attr.x]="s.x - 3" [attr.y]="s.y - 4" [attr.width]="charSize + 6" [attr.height]="s.chars.length * charSize + 8" rx="2" />
+        <g filter="url(#neon-glow)">
+          <rect class="sign__tube" [attr.x]="s.x - 3" [attr.y]="s.y - 4" [attr.width]="charSize + 6" [attr.height]="s.chars.length * charSize + 8" rx="2" />
+          @for (c of s.chars; track $index) {
+            <text class="sign__char" [attr.x]="s.x + charSize / 2" [attr.y]="s.y + $index * charSize + charSize * 0.82" text-anchor="middle">{{ c }}</text>
+          }
+        </g>
+      </g>
+    }
+  </svg>
+
+  <div class="street">
+    @for (r of reflections; track r.left) {
+      <span class="reflection" [attr.data-tone]="r.tone" [style.left]="r.left + '%'" [style.width]="r.width + '%'"></span>
+    }
+  </div>
+
+  <div class="rain rain--far"></div>
+  <div class="rain rain--near"></div>
+  <div class="scanlines"></div>
+  <div class="scrim"></div>
+}
+
+@for (w of whispers; track w.text) {
+  <p class="whisper" [style.top]="w.top" [style.bottom]="w.bottom" [style.left]="w.left" [style.right]="w.right"
+     [style.animation-delay]="w.delay + 's'"><span class="whisper__dot"></span>{{ w.text }}</p>
+}

@@ -1,0 +1,77 @@
+.focus {
+  position: sticky;
+  top: 64px;
+  z-index: var(--z-sticky);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  animation: focus-in var(--dur-long) var(--ease-out);
+}
+
+.focus__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+  max-width: var(--container-app);
+  margin-inline: auto;
+  padding: var(--space-sm) var(--gutter);
+}
+
+.focus__what {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.focus__quest {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.focus__clock {
+  font-size: var(--text-3xl);
+}
+
+.focus__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.focus__error {
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+.focus__track {
+  height: 3px;
+  background: var(--color-paper-3);
+}
+
+.focus__fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--heat-2), var(--heat-4), var(--heat-5));
+  transform-origin: left center;
+  transition: transform 250ms linear;
+}
+
+.focus[data-phase='done'] .focus__fill {
+  background: var(--heat-5);
+}
+
+@keyframes focus-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 40rem) {
+  .focus {
+    top: 104px;
+  }
+}

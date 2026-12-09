@@ -3,6 +3,14 @@
 export type QuestCategory = 'Body' | 'Mind' | 'Career' | 'Discipline';
 export type QuestFrequency = 'Daily' | 'Weekly' | 'OneOff';
 export type HistorySort = 'DateDesc' | 'DateAsc' | 'XpDesc' | 'XpAsc';
+export type PlayerRank = 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
+export type TrialGoal = 'Completions' | 'ActiveDays';
+export type TrialStatus = 'InProgress' | 'ReadyToClaim' | 'Failed' | 'Cleared';
+
+export const RANKS: readonly PlayerRank[] = ['E', 'D', 'C', 'B', 'A', 'S'];
+
+/** Level each rank opens at. Mirrors backend Game/Ranks.cs (the server stays the source of truth for the player's rank). */
+export const RANK_MIN_LEVELS: readonly number[] = [1, 5, 10, 20, 30, 45];
 
 export const CATEGORIES: readonly QuestCategory[] = ['Body', 'Mind', 'Career', 'Discipline'];
 export const FREQUENCIES: readonly QuestFrequency[] = ['Daily', 'Weekly', 'OneOff'];
@@ -51,9 +59,18 @@ export interface TodayQuest {
   amount: number | null;
 }
 
+export interface DailyClear {
+  dailyTotal: number;
+  dailyDone: number;
+  cleared: boolean;
+  /** Paid (if cleared) or on offer (if not yet). */
+  bonus: number;
+}
+
 export interface TodayResponse {
   today: string;
   quests: TodayQuest[];
+  dailyClear: DailyClear;
 }
 
 export interface Completion {
@@ -70,10 +87,14 @@ export interface Completion {
 export interface CompleteResult {
   completion: Completion;
   alreadyCompleted: boolean;
+  /** Quest XP plus any Daily Clear bonus. */
   xpGained: number;
+  dailyClearBonus: number;
   totalXp: number;
   level: number;
   leveledUp: boolean;
+  rank: PlayerRank;
+  rankedUp: boolean;
 }
 
 export interface Stat {
@@ -81,6 +102,12 @@ export interface Stat {
   name: string;
   xp: number;
   level: number;
+}
+
+export interface RankInfo {
+  current: PlayerRank;
+  next: PlayerRank | null;
+  nextRankLevel: number | null;
 }
 
 export interface Streak {
@@ -99,6 +126,7 @@ export interface PlayerSummary {
   level: number;
   xpIntoLevel: number;
   xpForNextLevel: number;
+  rank: RankInfo;
   stats: Stat[];
   streak: Streak;
 }
@@ -137,4 +165,52 @@ export interface WeeklyInsight {
   xpByCategory: { category: QuestCategory; statName: string; xp: number }[];
   summary: string;
   suggestions: QuestSuggestion[];
+}
+
+export interface ActiveTrial {
+  id: number;
+  key: string;
+  title: string;
+  description: string;
+  rank: PlayerRank;
+  category: QuestCategory | null;
+  goal: TrialGoal;
+  target: number;
+  progress: number;
+  startDate: string;
+  endDate: string;
+  daysLeft: number;
+  status: TrialStatus;
+  xpReward: number;
+}
+
+export interface TrialCard {
+  key: string;
+  title: string;
+  description: string;
+  rank: PlayerRank;
+  category: QuestCategory | null;
+  goal: TrialGoal;
+  target: number;
+  durationDays: number;
+  xpReward: number;
+  locked: boolean;
+  inProgress: boolean;
+  timesCleared: number;
+}
+
+export interface TrialBoard {
+  rank: PlayerRank;
+  maxActive: number;
+  active: ActiveTrial[];
+  library: TrialCard[];
+}
+
+export interface ClaimTrialResult {
+  xpGained: number;
+  totalXp: number;
+  level: number;
+  leveledUp: boolean;
+  rank: PlayerRank;
+  rankedUp: boolean;
 }

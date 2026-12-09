@@ -1,6 +1,15 @@
 # Next Level
 
-A personal "life RPG": complete real-life quests, earn XP, level up four stats and keep a daily streak.
+A personal "life RPG" for overall growth (body, mind, career, discipline): complete real-life quests, earn XP, level up four stats and keep a daily streak.
+
+**Game loop**
+
+- **Levels and ranks:** level N needs `100 * N` XP. Ranks E, D, C, B, A and S open at levels 1, 5, 10, 20, 30 and 45.
+- **Daily Clear:** finish every daily quest and the server adds a bonus of 25% of that day's daily XP (at least 10).
+- **Trials:** multi-day challenges graded E to S (for example "Application sprint: 7 Career quests in 7 days"). Your quests fill them in automatically. Up to 3 can run at once, and your rank unlocks trials up to one rank above it.
+- **Focus timer:** start a 15, 25 or 45 minute focus block on any quest. It survives a page reload and can complete the quest when it ends.
+- **Ember and rank emblems:** an original flame companion that grows with your rank and reacts to your day (cheers, proud, sleepy), plus an SVG emblem per rank (ring, shield, crest, winged hexagon, star, sun crown).
+- **Moments:** level-ups, rank-ups, Daily Clears and cleared trials get a short full-screen celebration. Reduced-motion settings are respected.
 
 Built with **ASP.NET Core 10 (controllers) + EF Core + SQLite** and **Angular 21**.
 
@@ -38,8 +47,8 @@ cd frontend/next-level && npm install && npm start  # web at http://localhost:42
 **Tests:**
 
 ```bash
-dotnet test backend/NextLevel.slnx                          # 57 tests: unit, service (real SQLite), HTTP integration
-cd frontend/next-level && npx ng test --watch=false        # 21 tests (Vitest)
+dotnet test backend/NextLevel.slnx                          # 96 tests: unit, service (real SQLite), HTTP integration
+cd frontend/next-level && npx ng test --watch=false        # 32 tests (Vitest)
 ```
 
 ## Architecture
@@ -95,6 +104,10 @@ frontend/next-level/src/app/
 | POST, DELETE | `/api/quests/{id}/complete` | Complete for a date (idempotent); undo |
 | GET | `/api/history?skip&take&sort&category&from&to` | Paged, sorted, filtered completion log |
 | GET | `/api/insights/weekly` | Weekly summary and suggested quests |
+| GET | `/api/trials` | Running trials with progress, plus the trial library |
+| POST | `/api/trials/{key}/start` | Start a trial (max 3 running) |
+| POST | `/api/trials/active/{id}/claim` | Claim the XP of a finished trial (idempotent) |
+| DELETE | `/api/trials/active/{id}` | Drop a running trial |
 
 Errors use the standard `ProblemDetails` JSON shape. Full, interactive docs: Swagger UI at `/swagger` in development.
 
@@ -108,6 +121,8 @@ Errors use the standard `ProblemDetails` JSON shape. Full, interactive docs: Swa
 | `TimeProvider` injected | Tests freeze the clock to test midnight boundaries |
 | Atomic `ExecuteUpdate` for XP | `UPDATE ... SET TotalXp = TotalXp + @xp` avoids lost updates when two quests complete at once |
 | `IQuestSuggester` interface | The rule-based suggester can be replaced by an ML.NET/ONNX model or a Python service without touching anything else |
+| Daily Clear stored as a row | A unique index on `(PlayerId, LocalDate)` makes the bonus idempotent, and undo can remove it |
+| Trial catalog in code, progress derived | Trials are rules, not data. Progress is measured from completions, so it can never drift |
 | One deployable | In production the API serves the built Angular app from `wwwroot`: one origin, no CORS, one container |
 
 More: [docs/HOSTING.md](docs/HOSTING.md) (free hosting), [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), [docs/LEARNING_LOG.md](docs/LEARNING_LOG.md), [docs/STUDY_PLAN.md](docs/STUDY_PLAN.md).

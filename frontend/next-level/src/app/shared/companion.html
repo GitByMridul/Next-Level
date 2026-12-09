@@ -1,0 +1,57 @@
+<svg class="ember" viewBox="0 0 120 120" aria-hidden="true">
+  <ellipse class="ember__shadow" cx="60" cy="114" rx="24" ry="4" />
+  <g class="ember__float">
+    <g class="ember__jump">
+      @if (tier() >= 3) {
+        <ellipse class="ember__halo" cx="60" cy="8" rx="15" ry="3.5" />
+      }
+      <g class="ember__flame">
+        @if (tier() >= 1) {
+          <path class="ember__body ember__tip ember__tip--left" d="M36 62C26 54 25 42 30 32c3 10 10 14 12 21Z" />
+        }
+        @if (tier() >= 2) {
+          <path class="ember__body ember__tip ember__tip--right" d="M84 62c10-8 11-20 6-30-3 10-10 14-12 21Z" />
+        }
+        <path class="ember__body" d="M60 10c10 20 32 34 32 62 0 22-14 36-32 36S28 94 28 72c0-18 10-26 16-40 4 10 8 12 10 6 2-8 4-18 6-28Z" />
+        <path class="ember__core" d="M60 46c8 12 18 20 18 34 0 14-8 22-18 22s-18-8-18-22c0-12 10-20 18-34Z" />
+      </g>
+
+      <g class="ember__face">
+        @switch (mood()) {
+          @case ('sleepy') {
+            <path class="ember__stroke" d="M45 79h9M66 79h9" />
+            <circle class="ember__ink" cx="60" cy="90" r="2.2" />
+          }
+          @case ('proud') {
+            <path class="ember__stroke" d="M45 80q4.5-6 9 0M66 80q4.5-6 9 0" />
+            <path class="ember__stroke" d="M51 87q9 8 18 0" />
+          }
+          @case ('cheer') {
+            <path class="ember__stroke" d="M45 80q4.5-6 9 0M66 80q4.5-6 9 0" />
+            <path class="ember__ink" d="M51 86q9 12 18 0Z" />
+          }
+          @default {
+            <g class="ember__eyes">
+              <ellipse class="ember__ink" cx="50" cy="79" rx="3.5" ry="5" />
+              <ellipse class="ember__ink" cx="70" cy="79" rx="3.5" ry="5" />
+            </g>
+            <path class="ember__stroke" d="M54 89q6 4 12 0" />
+          }
+        }
+        <ellipse class="ember__cheek" cx="43" cy="88" rx="4" ry="2.5" />
+        <ellipse class="ember__cheek" cx="77" cy="88" rx="4" ry="2.5" />
+      </g>
+    </g>
+
+    @for (angle of sparks(); track angle) {
+      <g class="ember__orbit" [style.--start]="angle + 'deg'">
+        <path class="ember__spark" d="M60 2l2.5 5.5L68 10l-5.5 2.5L60 18l-2.5-5.5L52 10l5.5-2.5Z" />
+      </g>
+    }
+  </g>
+
+  @if (mood() === 'sleepy') {
+    <text class="ember__z" x="88" y="30">z</text>
+    <text class="ember__z ember__z--late" x="98" y="18">z</text>
+  }
+</svg>

@@ -5,12 +5,13 @@ import { Observable } from 'rxjs';
 
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/errors';
+import { Companion } from '../../shared/companion';
 
 type Mode = 'login' | 'register';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Companion],
   templateUrl: './login-page.html',
   styleUrl: './login-page.css',
 })

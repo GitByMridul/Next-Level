@@ -16,6 +16,23 @@
   border-left: var(--rule-hair) solid var(--color-rule);
 }
 
+.hud__top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.hud__rank {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-xs);
+}
+
+.hud__rank-next {
+  white-space: nowrap;
+}
+
 .hud__label {
   color: var(--color-muted);
   font-size: var(--text-sm);
@@ -109,8 +126,42 @@
 }
 
 .stat dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
   font-weight: 500;
   white-space: nowrap;
+}
+
+.stat[data-category='Body'], .quest__stat[data-category='Body'] { --glyph-color: var(--stat-body); }
+.stat[data-category='Mind'], .quest__stat[data-category='Mind'] { --glyph-color: var(--stat-mind); }
+.stat[data-category='Career'], .quest__stat[data-category='Career'] { --glyph-color: var(--stat-career); }
+.stat[data-category='Discipline'], .quest__stat[data-category='Discipline'] { --glyph-color: var(--stat-discipline); }
+
+.stat__bar {
+  height: 4px;
+  overflow: clip;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
+}
+
+.stat__bar span {
+  display: block;
+  height: 100%;
+  background: var(--glyph-color);
+  transform-origin: left center;
+  animation: bar-grow 900ms var(--ease-out) 300ms both;
+  transition: transform var(--dur-long) var(--ease-out);
+}
+
+@keyframes bar-grow {
+  from { scale: 0 1; }
+}
+
+.quest__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
 }
 
 .stat dd {
@@ -140,6 +191,55 @@
 
 .quest {
   grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.quest__end {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.quest__focus {
+  color: var(--color-muted);
+}
+
+/* "+40 XP" rises out of the row and fades: transform and opacity only. */
+.xp-float {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: xp-float 1400ms var(--ease-out) forwards;
+}
+
+@keyframes xp-float {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+
+.quest__check[aria-pressed='true'] svg {
+  animation: check-pop var(--dur-short) var(--ease-out);
+}
+
+@keyframes check-pop {
+  from {
+    transform: scale(0.6);
+  }
 }
 
 .suggestion {
@@ -199,12 +299,305 @@
   white-space: nowrap;
 }
 
+/* Ember and the Daily Clear, side by side: the companion says the next step. */
+.band {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--rule-hair) solid var(--glass-border);
+  border-radius: var(--radius-well);
+  box-shadow: inset 0 1px 0 var(--glass-edge);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.band__body {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.band__name {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.band__speech {
+  min-height: 2.6em;
+}
+
+.band__line {
+  max-width: 48ch;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  text-wrap: pretty;
+  animation: line-in var(--dur-long) var(--ease-out);
+}
+
+@keyframes line-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.clear {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.clear__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-md);
+}
+
+.clear__reset {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The last hour before reset with quests still open: the label heats up. */
+.clear__reset.is-urgent {
+  color: var(--color-accent);
+  animation: urgent 1.6s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes urgent {
+  to { opacity: 0.55; }
+}
+
+.clear__title {
+  color: var(--color-ink-2);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.clear__segments {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-2xs);
+  height: 10px;
+}
+
+.clear__segment {
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
+  transition: background-color var(--dur-long) var(--ease-out);
+}
+
+.clear__segment.is-lit {
+  background: var(--heat-4);
+  animation: segment-light var(--dur-long) var(--ease-out);
+}
+
+@keyframes segment-light {
+  from { transform: scaleY(2); }
+}
+
+.band.is-cleared .clear__segment {
+  background: var(--heat-5);
+}
+
+.band.is-cleared .clear__segments {
+  animation: clear-flare 900ms var(--ease-out);
+}
+
+@keyframes clear-flare {
+  40% { transform: scaleY(1.6); }
+}
+
+/* ---------- Liveliness ---------- */
+
+/* Sections arrive one after another on first load. */
+.page > * {
+  animation: arrive 560ms var(--ease-out) both;
+}
+.page > :nth-child(2) { animation-delay: 70ms; }
+.page > :nth-child(3) { animation-delay: 140ms; }
+.page > :nth-child(4) { animation-delay: 210ms; }
+.page > :nth-child(5) { animation-delay: 280ms; }
+.page > :nth-child(n + 6) { animation-delay: 350ms; }
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+/* Embers drift up behind the HUD. */
+.hud {
+  position: relative;
+}
+
+.hud__embers {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.hud__level,
+.hud__streak {
+  position: relative;
+}
+
+.hud__embers span {
+  position: absolute;
+  bottom: 0;
+  left: 10%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--heat-4);
+  opacity: 0;
+  animation: ember-rise 7s linear infinite;
+}
+.hud__embers span:nth-child(2) { left: 24%; animation-delay: 1.4s; animation-duration: 8s; background: var(--heat-3); }
+.hud__embers span:nth-child(3) { left: 41%; animation-delay: 3.1s; width: 3px; height: 3px; }
+.hud__embers span:nth-child(4) { left: 57%; animation-delay: 0.6s; animation-duration: 9s; background: var(--heat-5); }
+.hud__embers span:nth-child(5) { left: 70%; animation-delay: 4.2s; width: 3px; height: 3px; }
+.hud__embers span:nth-child(6) { left: 83%; animation-delay: 2.3s; animation-duration: 6.5s; background: var(--heat-3); }
+.hud__embers span:nth-child(7) { left: 93%; animation-delay: 5.2s; }
+
+@keyframes ember-rise {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 0.7; }
+  60% { transform: translate(10px, -140px); }
+  100% { opacity: 0; transform: translate(-6px, -240px); }
+}
+
+/* A light sweep along the XP fill. */
+.xp-track__fill {
+  position: relative;
+  overflow: clip;
+}
+
+.xp-track__fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--color-ink) 55%, transparent), transparent);
+  transform: translateX(-100%);
+  animation: sweep 3.6s var(--ease-in-out) 1s infinite;
+}
+
+@keyframes sweep {
+  60%, 100% { transform: translateX(100%); }
+}
+
+/* The hottest lit streak step flickers. */
+.heat__step.is-lit:has(+ .heat__step:not(.is-lit)),
+.heat__step.is-lit:last-child {
+  animation: flicker 1.2s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes flicker {
+  to { opacity: 0.55; transform: scaleY(1.5); }
+}
+
+/* Spark burst when a quest is ticked. */
+.quest__check {
+  position: relative;
+}
+
+.burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 50%;
+  background: var(--heat-5);
+  animation: burst 650ms var(--ease-out) forwards;
+}
+
+@keyframes burst {
+  from { opacity: 1; transform: rotate(var(--a)) translateY(-14px) scale(1); }
+  to { opacity: 0; transform: rotate(var(--a)) translateY(-36px) scale(0.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page > *,
+  .hud__embers span,
+  .xp-track__fill::after,
+  .heat__step,
+  .burst i,
+  .stat__bar span,
+  .clear__reset,
+  .band__line,
+  .clear__segment,
+  .clear__segments {
+    animation: none !important;
+  }
+
+  .hud__embers {
+    display: none;
+  }
+}
+
+.trial-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-columns);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trial-mini {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-sm);
+}
+
+.trial-mini__body {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.trial-mini__track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
+}
+
+.trial-mini__fill {
+  height: 100%;
+  background: var(--heat-4);
+  transform-origin: left center;
+  transition: transform var(--dur-long) var(--ease-out);
+}
+
+.trial-mini[data-status='ReadyToClaim'] .trial-mini__fill {
+  background: var(--heat-5);
+}
+
+.trial-mini[data-status='Failed'] .trial-mini__fill {
+  background: var(--color-muted);
+}
+
 .week__summary {
   max-width: 65ch;
   color: var(--color-ink-2);
 }
 
 @media (max-width: 60rem) {
+  .trial-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: var(--space-lg);
@@ -235,5 +628,21 @@
   .suggestion {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;
+  }
+
+  .band {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .band__body {
+    justify-self: stretch;
+  }
+
+  .quest__end {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 0;
   }
 }

@@ -1,0 +1,44 @@
+@if (focus.session(); as s) {
+  <section class="focus" [attr.data-phase]="s.phase" aria-label="Focus session">
+    <div class="focus__inner">
+      <div class="focus__what">
+        <p class="meta">{{ s.phase === 'done' ? 'Session done' : 'Focus on' }}</p>
+        <p class="focus__quest">{{ s.questTitle }}</p>
+      </div>
+
+      @switch (s.phase) {
+        @case ('setup') {
+          <div class="focus__actions" role="group" aria-label="Session length">
+            @for (minutes of lengths; track minutes) {
+              <button type="button" class="btn" [class.btn--primary]="minutes === 25" [class.btn--ghost]="minutes !== 25" (click)="focus.start(minutes)">
+                {{ minutes }} min
+              </button>
+            }
+            <button type="button" class="link-button" (click)="focus.stop()">Cancel</button>
+          </div>
+        }
+        @case ('done') {
+          <div class="focus__actions">
+            @if (error()) { <p class="focus__error" role="alert">{{ error() }}</p> }
+            <button type="button" class="btn btn--primary" [disabled]="completing()" (click)="completeQuest()">Complete quest</button>
+            <button type="button" class="link-button" (click)="focus.stop()">Not yet</button>
+          </div>
+        }
+        @default {
+          <p class="figure focus__clock" role="timer" aria-live="off">{{ focus.clock() }}</p>
+          <div class="focus__actions">
+            @if (s.phase === 'running') {
+              <button type="button" class="btn btn--ghost" (click)="focus.pause()">Pause</button>
+            } @else {
+              <button type="button" class="btn btn--primary" (click)="focus.resume()">Resume</button>
+            }
+            <button type="button" class="link-button" (click)="focus.stop()">Stop</button>
+          </div>
+        }
+      }
+    </div>
+    <div class="focus__track" aria-hidden="true">
+      <div class="focus__fill" [style.transform]="'scaleX(' + focus.elapsed() + ')'"></div>
+    </div>
+  </section>
+}

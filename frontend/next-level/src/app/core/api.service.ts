@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import {
+  ClaimTrialResult,
   CompleteResult,
   Completion,
   HistoryQuery,
@@ -11,6 +12,7 @@ import {
   Quest,
   QuestInput,
   TodayResponse,
+  TrialBoard,
   WeeklyInsight,
 } from './models';
 
@@ -69,5 +71,21 @@ export class ApiService {
 
   weeklyInsight(): Observable<WeeklyInsight> {
     return this.http.get<WeeklyInsight>('/api/insights/weekly');
+  }
+
+  trials(): Observable<TrialBoard> {
+    return this.http.get<TrialBoard>('/api/trials');
+  }
+
+  startTrial(key: string): Observable<void> {
+    return this.http.post<void>(`/api/trials/${encodeURIComponent(key)}/start`, {});
+  }
+
+  claimTrial(id: number): Observable<ClaimTrialResult> {
+    return this.http.post<ClaimTrialResult>(`/api/trials/active/${id}/claim`, {});
+  }
+
+  dropTrial(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/trials/active/${id}`);
   }
 }

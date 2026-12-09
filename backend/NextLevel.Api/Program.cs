@@ -84,6 +84,7 @@ builder.Services.AddScoped<CompletionService>();
 builder.Services.AddScoped<PlayerService>();
 builder.Services.AddScoped<HistoryService>();
 builder.Services.AddScoped<InsightsService>();
+builder.Services.AddScoped<TrialService>();
 
 var app = builder.Build();
 

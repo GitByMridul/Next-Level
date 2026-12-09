@@ -21,6 +21,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
       },
       {
+        path: 'trials',
+        title: 'Trials | Next Level',
+        loadComponent: () => import('./features/trials/trials-page').then((m) => m.TrialsPage),
+      },
+      {
         path: 'quests',
         title: 'Quests | Next Level',
         loadComponent: () => import('./features/quests/quests-page').then((m) => m.QuestsPage),

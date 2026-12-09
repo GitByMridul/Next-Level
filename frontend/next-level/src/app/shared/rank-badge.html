@@ -1,0 +1,39 @@
+<svg class="emblem" viewBox="0 0 100 100" aria-hidden="true">
+  @switch (rank()) {
+    @case ('E') {
+      <circle class="emblem__field" cx="50" cy="50" r="38" />
+      <circle class="emblem__line" cx="50" cy="50" r="38" />
+      <path class="emblem__line" d="M50 4v8M50 88v8M4 50h8M88 50h8" />
+    }
+    @case ('D') {
+      <path class="emblem__field emblem__line" d="M50 6 86 18v30c0 24-16 38-36 46C30 86 14 72 14 48V18Z" />
+    }
+    @case ('C') {
+      <path class="emblem__field emblem__line" d="M50 4 88 16v32c0 26-17 40-38 48C29 88 12 74 12 48V16Z" />
+      <path class="emblem__line emblem__line--thin" d="M50 13 79 22v26c0 20-13 31-29 38-16-7-29-18-29-38V22Z" />
+      <path class="emblem__line" d="M36 4 50 13 64 4" />
+    }
+    @case ('B') {
+      <path class="emblem__line emblem__wing" d="M18 38 4 30M18 50H2M18 62 4 70M82 38l14-8M82 50h16M82 62l14 8" />
+      <path class="emblem__field emblem__line" d="M50 10 82 28v44L50 90 18 72V28Z" />
+      <path class="emblem__line emblem__line--thin" d="M50 18 75 32v36L50 82 25 68V32Z" />
+    }
+    @case ('A') {
+      <path class="emblem__field emblem__line"
+            d="M50 2 60 26 84 16 74 40 98 50 74 60 84 84 60 74 50 98 40 74 16 84 26 60 2 50 26 40 16 16 40 26Z" />
+      <circle class="emblem__line emblem__line--thin" cx="50" cy="50" r="24" />
+    }
+    @case ('S') {
+      <g class="emblem__rays">
+        @for (angle of rays; track angle) {
+          <path class="emblem__line" [attr.transform]="'rotate(' + angle + ' 50 50)'" d="M50 2v10" />
+        }
+      </g>
+      <circle class="emblem__field emblem__line" cx="50" cy="50" r="34" />
+      <circle class="emblem__line emblem__line--thin" cx="50" cy="50" r="28" />
+      <path class="emblem__crown" d="M34 22 40 12 46 20 50 8 54 20 60 12 66 22Z" />
+    }
+  }
+  <text class="emblem__letter" x="50" y="51" text-anchor="middle" dominant-baseline="central">{{ rank() }}</text>
+</svg>
+<span class="visually-hidden">Rank {{ rank() }}</span>

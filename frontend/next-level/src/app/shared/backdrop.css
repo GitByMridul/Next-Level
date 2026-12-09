@@ -1,0 +1,293 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+:host > * {
+  position: absolute;
+}
+
+/* The wallpaper stays sharp; a tint keeps the UI readable over a bright image. */
+/* Anchored left and scaled up, so the samurai (70% across the image) lands near the right edge, clear of the UI. */
+.wallpaper {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0% 45%;
+  transform-origin: 0% 45%;
+  transform: scale(1.22);
+  animation: ken-burns 48s var(--ease-in-out) infinite alternate;
+}
+
+/* Low-lying fog sliding slowly across the field. */
+.mist {
+  left: -30%;
+  width: 160%;
+  height: 40vh;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--mist), transparent 70%);
+  filter: blur(30px);
+  animation: mist 70s linear infinite alternate;
+}
+
+.mist--low { bottom: 2vh; }
+.mist--high { top: 20vh; height: 28vh; opacity: 0.6; animation-duration: 95s; animation-direction: alternate-reverse; }
+
+/* Petals: a leaf shape, falling and drifting sideways while they turn. */
+.petal {
+  top: -5vh;
+  width: var(--size);
+  height: calc(var(--size) * 0.6);
+  border-radius: 80% 0 80% 0;
+  background: var(--petal);
+  opacity: 0;
+  animation: petal-fall 20s linear infinite;
+}
+
+.petal:nth-child(3n) { background: var(--petal-light); }
+
+.wallpaper-tint {
+  inset: 0;
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--sky-top) 70%, transparent), color-mix(in oklab, var(--sky-top) 25%, transparent) 35%, color-mix(in oklab, var(--sky-top) 45%, transparent)),
+    radial-gradient(ellipse at center, transparent 50%, color-mix(in oklab, var(--sky-top) 55%, transparent));
+}
+
+/* Night sky, lit from below by the city. */
+.sky {
+  inset: 0;
+  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-top) 35%, var(--sky-bottom) 100%);
+}
+
+/* Magenta-lit smog banks drifting over the skyline. */
+.smog {
+  left: -20%;
+  right: -20%;
+  bottom: 18vh;
+  height: 55vh;
+  background:
+    radial-gradient(ellipse 40% 50% at 25% 70%, color-mix(in oklab, var(--neon-magenta) 40%, transparent), transparent 70%),
+    radial-gradient(ellipse 35% 45% at 75% 75%, color-mix(in oklab, var(--neon-violet) 40%, transparent), transparent 70%),
+    radial-gradient(ellipse 30% 40% at 55% 85%, color-mix(in oklab, var(--neon-cyan) 22%, transparent), transparent 70%);
+  filter: blur(40px);
+  animation: smog 60s var(--ease-in-out) infinite alternate;
+}
+
+.city {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+}
+
+.city--far {
+  height: 96vh;
+  fill: var(--skyline-far);
+  filter: blur(2.5px);
+  opacity: 0.9;
+}
+
+.city--mid {
+  height: 84vh;
+  filter: blur(1.6px);
+}
+
+.city--mid .building { fill: var(--skyline-mid); }
+.city--mid .window { fill: var(--window-dim); opacity: 0.35; }
+
+.haze {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 45vh;
+  background: linear-gradient(to top, color-mix(in oklab, var(--neon-magenta) 22%, transparent), transparent);
+}
+
+.city--near {
+  height: 78vh;
+  filter: blur(0.8px);
+}
+
+.city--near .building { fill: var(--skyline-near); }
+.city--near .window { fill: var(--window-dim); opacity: 0.55; }
+.roofline { fill: color-mix(in oklab, var(--neon-cyan) 45%, transparent); }
+
+.beacon { fill: var(--neon-magenta); animation: blink 2.2s steps(2, jump-none) infinite; }
+
+/* Vertical neon signs. */
+.sign { --tone: var(--neon-magenta); }
+.sign[data-tone='cyan'] { --tone: var(--neon-cyan); }
+.sign[data-tone='amber'] { --tone: var(--neon-amber); }
+.sign[data-tone='violet'] { --tone: var(--neon-violet); }
+
+.sign__board { fill: var(--sign-board); }
+.sign__tube { fill: none; stroke: var(--tone); stroke-width: 1.5; }
+
+.sign__char {
+  fill: var(--tone);
+  font-family: var(--font-jp);
+  font-size: 31px;
+  font-weight: 700;
+}
+
+.sign.flicker { animation: flicker 5s steps(1, end) infinite; }
+
+/* Wet street: neon smeared into long vertical reflections. */
+.street {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14vh;
+  background: linear-gradient(to bottom, transparent, var(--street-top) 30%, var(--street-bottom));
+}
+
+.reflection {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(to bottom, var(--tone, var(--neon-magenta)), transparent);
+  filter: blur(10px);
+  opacity: 0.6;
+  animation: ripple 4s var(--ease-in-out) infinite alternate;
+}
+
+.reflection[data-tone='cyan'] { --tone: var(--neon-cyan); animation-delay: -1s; }
+.reflection[data-tone='amber'] { --tone: var(--neon-amber); animation-delay: -2s; }
+.reflection[data-tone='violet'] { --tone: var(--neon-violet); animation-delay: -3s; }
+
+/* Rain: two sheets of slanted streaks falling at different speeds (transform only). */
+.rain {
+  left: -10%;
+  width: 120%;
+  top: -100%;
+  height: 200%;
+  background-image: repeating-linear-gradient(100deg, transparent 0 22px, var(--rain) 22px 23px, transparent 23px 60px);
+  mask-image: repeating-linear-gradient(to bottom, #000 0 40px, transparent 40px 90px);
+  animation: rain 0.9s linear infinite;
+  opacity: 0.35;
+}
+
+.rain--near {
+  background-size: 140% 100%;
+  opacity: 0.25;
+  animation-duration: 0.6s;
+}
+
+/* Faint CRT scanlines. */
+.scanlines {
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, var(--scanline) 0 1px, transparent 1px 3px);
+}
+
+/* A calm column behind the content: the edges stay vivid, the text stays readable. */
+.scrim {
+  inset: 0;
+  background: linear-gradient(to right,
+    transparent calc(50% - 780px),
+    color-mix(in oklab, var(--sky-top) 50%, transparent) calc(50% - 580px),
+    color-mix(in oklab, var(--sky-top) 50%, transparent) calc(50% + 580px),
+    transparent calc(50% + 780px));
+}
+
+@media (max-width: 80rem) {
+  .scrim { background: color-mix(in oklab, var(--sky-top) 50%, transparent); }
+}
+
+/* Floating lines with a pulsing marker, each fading in and out in turn. */
+.whisper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
+  text-shadow: 0 1px 8px var(--sky-top);
+  opacity: 0;
+  animation: whisper 12s var(--ease-in-out) infinite;
+}
+
+.whisper__dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.whisper__dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--color-accent);
+  animation: soft-pulse 2.4s var(--ease-out) infinite;
+}
+
+/* Only where nothing covers them (the sign-in page); inside the app the glass sheet would clip them. */
+@media (max-width: 64rem) {
+  .whisper { display: none; }
+}
+
+:host-context(body:has(.app-main)) .whisper {
+  display: none;
+}
+
+@keyframes whisper {
+  0%, 100% { opacity: 0; transform: translateY(6px); }
+  10%, 40% { opacity: 0.9; transform: none; }
+  50% { opacity: 0; }
+}
+
+@keyframes soft-pulse {
+  from { opacity: 0.9; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+
+@keyframes ken-burns {
+  to { transform: scale(1.3) translate(-2%, -1.5%); }
+}
+
+@keyframes mist {
+  to { transform: translateX(18%); }
+}
+
+@keyframes petal-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  8% { opacity: 0.85; }
+  50% { transform: translate(-12vw, 55vh) rotate(260deg); }
+  92% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate(-6vw, 112vh) rotate(520deg); }
+}
+
+@keyframes smog { to { transform: translateX(8%); } }
+@keyframes rain { to { transform: translateY(50%); } }
+@keyframes ripple { to { transform: scaleX(1.4); opacity: 0.3; } }
+@keyframes blink { 50% { opacity: 0.1; } }
+@keyframes flicker {
+  0%, 18%, 22%, 60%, 63%, 100% { opacity: 1; }
+  20%, 61% { opacity: 0.25; }
+}
+
+/* Phones are portrait: centre on the samurai instead. */
+@media (max-width: 60rem) {
+  .wallpaper {
+    object-position: 72% 45%;
+    transform: none;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal { display: none; }
+  .whisper { opacity: 0.9; }
+
+  :host *,
+  .sign {
+    animation: none !important;
+  }
+
+  .rain { display: none; }
+}

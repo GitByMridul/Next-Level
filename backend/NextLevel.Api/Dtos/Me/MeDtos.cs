@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using NextLevel.Api.Game;
 using NextLevel.Api.Models;
 
 namespace NextLevel.Api.Dtos.Me;
@@ -13,8 +14,12 @@ public record PlayerSummaryResponse(
     int Level,
     int XpIntoLevel,
     int XpForNextLevel,
+    RankResponse Rank,
     IReadOnlyList<StatResponse> Stats,
     StreakResponse Streak);
+
+/// <param name="NextRankLevel">Level that unlocks the next rank; null at S.</param>
+public record RankResponse(PlayerRank Current, PlayerRank? Next, int? NextRankLevel);
 
 public record StatResponse(QuestCategory Category, string Name, int Xp, int Level);
 

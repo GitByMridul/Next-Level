@@ -1,0 +1,22 @@
+<dialog #dialog class="moment" (cancel)="$event.preventDefault(); next()" aria-labelledby="moment-headline">
+  @if (celebration.current(); as moment) {
+    <div class="moment__panel" [attr.data-kind]="moment.kind">
+      <div class="moment__glow" aria-hidden="true"></div>
+      <div class="moment__sparks" aria-hidden="true">
+        @for (spark of sparks; track spark.left) {
+          <span [style.left]="spark.left + '%'" [style.animation-delay]="spark.delay + 'ms'"></span>
+        }
+      </div>
+      @if (moment.kind === 'rank') {
+        <app-rank-badge class="moment__badge" [rank]="moment.rank" size="large" />
+        <app-companion class="moment__ember moment__ember--small" [rank]="moment.rank" mood="cheer" [size]="64" />
+      } @else {
+        <app-companion class="moment__ember" [rank]="moment.rank" mood="cheer" [size]="96" />
+        <p class="figure moment__figure">{{ moment.figure }}<span class="moment__unit">{{ moment.kind === 'level' ? '' : ' XP' }}</span></p>
+      }
+      <h2 id="moment-headline" class="moment__headline">{{ moment.headline }}</h2>
+      <p class="moment__detail">{{ moment.detail }}</p>
+      <button type="button" class="btn btn--primary moment__action" autofocus (click)="next()">Keep going</button>
+    </div>
+  }
+</dialog>

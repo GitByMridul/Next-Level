@@ -13,6 +13,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Player> Players => Set<Player>();
     public DbSet<Quest> Quests => Set<Quest>();
     public DbSet<QuestCompletion> QuestCompletions => Set<QuestCompletion>();
+    public DbSet<DailyClear> DailyClears => Set<DailyClear>();
+    public DbSet<PlayerTrial> PlayerTrials => Set<PlayerTrial>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -49,6 +51,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             completion.HasOne(c => c.Quest).WithMany(q => q.Completions).HasForeignKey(c => c.QuestId).OnDelete(DeleteBehavior.Cascade);
             // Restrict (not cascade) avoids two cascade paths from Player, which SQL Server would reject.
             completion.HasOne<Player>().WithMany().HasForeignKey(c => c.PlayerId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<DailyClear>(clear =>
+        {
+            // One bonus per player per day, enforced by the database (same idempotency idea as completions).
+            clear.HasIndex(c => new { c.PlayerId, c.LocalDate }).IsUnique();
+            clear.HasOne<Player>().WithMany().HasForeignKey(c => c.PlayerId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PlayerTrial>(trial =>
+        {
+            trial.Property(t => t.TrialKey).HasMaxLength(40);
+            trial.Property(t => t.State).HasConversion<string>().HasMaxLength(20);
+            trial.HasIndex(t => new { t.PlayerId, t.State });
+            trial.HasOne<Player>().WithMany().HasForeignKey(t => t.PlayerId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 

@@ -7,6 +7,7 @@ using NextLevel.Api.Dtos.History;
 using NextLevel.Api.Dtos.Insights;
 using NextLevel.Api.Dtos.Me;
 using NextLevel.Api.Dtos.Quests;
+using NextLevel.Api.Dtos.Trials;
 using NextLevel.Api.Models;
 using NextLevel.Api.Tests.Support;
 
@@ -198,6 +199,34 @@ public class ApiTests(NextLevelApiFactory factory) : IClassFixture<NextLevelApiF
         Assert.False(string.IsNullOrWhiteSpace(insight!.Summary));
         Assert.NotEmpty(insight.Suggestions);
         Assert.Equal(4, insight.XpByCategory.Count);
+    }
+
+    [Fact]
+    public async Task Me_IncludesRank()
+    {
+        var client = await factory.CreateAuthenticatedClientAsync();
+
+        var me = await client.GetFromJsonAsync<PlayerSummaryResponse>("/api/me", Json);
+
+        Assert.Equal(NextLevel.Api.Game.PlayerRank.E, me!.Rank.Current);
+        Assert.Equal(5, me.Rank.NextRankLevel);
+    }
+
+    [Fact]
+    public async Task Trials_StartListAndAbandon_OverHttp()
+    {
+        var client = await factory.CreateAuthenticatedClientAsync();
+
+        var start = await client.PostAsync("/api/trials/show-up-3/start", null);
+        var locked = await client.PostAsync("/api/trials/century-300/start", null);
+        var unknown = await client.PostAsync("/api/trials/no-such-trial/start", null);
+        var board = await client.GetFromJsonAsync<TrialBoardResponse>("/api/trials", Json);
+        var drop = await client.DeleteAsync($"/api/trials/active/{board!.Active.Single().Id}");
+
+        Assert.Equal(HttpStatusCode.NoContent, start.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, locked.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, drop.StatusCode);
     }
 
     [Fact]

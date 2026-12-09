@@ -497,3 +497,6 @@ App_Data/
 
 # Angular build copied into the API by scripts/start.sh
 backend/NextLevel.Api/wwwroot/
+
+# Personal wallpaper (third-party art, not ours to publish). The app falls back to the generated city without it.
+frontend/next-level/public/backgrounds/

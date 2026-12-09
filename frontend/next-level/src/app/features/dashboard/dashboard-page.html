@@ -9,15 +9,16 @@
 } @else if (!summary() || !today()) {
   <div class="page" aria-busy="true" aria-label="Loading your day">
     <div class="hud">
-      <div class="skeleton" style="height: 168px"></div>
-      <div class="skeleton" style="height: 168px"></div>
+      <div class="skeleton" style="height: 196px"></div>
+      <div class="skeleton" style="height: 196px"></div>
     </div>
-    <div class="skeleton" style="height: 96px"></div>
+    <div class="skeleton" style="height: 72px"></div>
     <div class="skeleton" style="height: 280px"></div>
   </div>
 } @else {
   @let s = summary()!;
   @let t = today()!;
+  @let clear = t.dailyClear;
 
   <div class="page">
     @if (s.streak.penaltyActive) {
@@ -28,16 +29,29 @@
     }
 
     <section class="hud" aria-label="Progress">
+      <div class="hud__embers" aria-hidden="true">
+        @for (n of [1, 2, 3, 4, 5, 6, 7]; track n) { <span></span> }
+      </div>
       <div class="hud__level">
-        <p class="hud__label">Level</p>
-        <p class="figure hud__figure">{{ s.level }}</p>
+        <div class="hud__top">
+          <div>
+            <p class="hud__label">Level</p>
+            <p class="figure hud__figure">{{ s.level }}</p>
+          </div>
+          <div class="hud__rank">
+            <app-rank-badge [rank]="s.rank.current" size="large" />
+            <p class="meta hud__rank-next">
+              @if (s.rank.next) { Rank {{ s.rank.next }} at level {{ s.rank.nextRankLevel }} } @else { Highest rank }
+            </p>
+          </div>
+        </div>
         <div class="xp-track" role="progressbar" aria-label="XP toward the next level"
              aria-valuemin="0" [attr.aria-valuemax]="s.xpForNextLevel" [attr.aria-valuenow]="s.xpIntoLevel">
           <div class="xp-track__fill" [style.transform]="'scaleX(' + xpFraction() + ')'"></div>
         </div>
         <p class="meta hud__meta">
-          <span>{{ s.xpIntoLevel | number }} of {{ s.xpForNextLevel | number }} XP to level {{ s.level + 1 }}</span>
-          <span>{{ s.totalXp | number }} XP in total</span>
+          <span><app-tick [value]="s.xpIntoLevel" /> of {{ s.xpForNextLevel | number }} XP to level {{ s.level + 1 }}</span>
+          <span><app-tick [value]="s.totalXp" /> XP in total</span>
         </p>
       </div>
 
@@ -56,61 +70,140 @@
       </div>
     </section>
 
-    <section aria-labelledby="stats-title">
-      <h2 id="stats-title" class="visually-hidden">Stats</h2>
-      <dl class="stats">
-        @for (stat of s.stats; track stat.category) {
-          <div class="stat">
-            <dt>{{ stat.name }}</dt>
-            <dd class="figure stat__level">Lv {{ stat.level }}</dd>
-            <dd class="meta">{{ stat.xp | number }} XP from {{ stat.category }} quests</dd>
-          </div>
-        }
-      </dl>
+    <section aria-label="Rank road">
+      <app-rank-road [rank]="s.rank.current" [level]="s.level" />
     </section>
 
-    <section class="section" aria-labelledby="today-title">
-      <div class="section-head">
-        <h2 id="today-title">{{ t.today | localDate: 'long' }}</h2>
-        <p class="meta">{{ doneCount() }} of {{ t.quests.length }} done</p>
-      </div>
-
-      @if (t.quests.length === 0) {
-        <div class="well notice">
-          <p>No active quests yet. Add one and every completion starts earning XP.</p>
-          <a class="btn btn--primary" routerLink="/quests">Add a quest</a>
+    <dl class="stats" aria-label="Stats">
+      @for (stat of s.stats; track stat.category) {
+        <div class="stat" [attr.data-category]="stat.category">
+          <dt><app-stat-glyph [category]="stat.category" />{{ stat.name }}</dt>
+          <dd class="figure stat__level">{{ stat.level }}</dd>
+          <dd class="stat__bar" aria-hidden="true"><span [style.transform]="'scaleX(' + stat.xp / statMax() + ')'"></span></dd>
+          <dd class="meta">{{ stat.xp | number }} XP</dd>
         </div>
-      } @else {
-        <ul class="quests" role="list">
-          @for (item of t.quests; track item.quest.id) {
-            <li class="quest" [class.is-done]="item.isDone">
-              <button type="button" class="quest__check" [attr.aria-pressed]="item.isDone"
-                      [disabled]="busyIds().has(item.quest.id)" (click)="toggle(item)">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span class="visually-hidden">{{ item.isDone ? 'Undo' : 'Complete' }} {{ item.quest.title }}</span>
-              </button>
-              <div class="quest__body">
-                <p class="quest__title">{{ item.quest.title }}</p>
-                <p class="meta quest__meta">
-                  <span>{{ statNames[item.quest.category] }}</span>
-                  <span>{{ frequencyLabels[item.quest.frequency] }}</span>
-                  @if (item.quest.dailyTarget) { <span>Target {{ item.quest.dailyTarget }}</span> }
-                  @if (item.isDone && item.quest.frequency !== 'Daily' && item.completedOn) {
-                    <span>Done {{ item.completedOn | localDate }}</span>
+      }
+    </dl>
+
+    <section class="band" [class.is-cleared]="clear.cleared" aria-labelledby="clear-title">
+      <app-companion class="band__ember" [rank]="s.rank.current" [mood]="mood()" [size]="112" />
+      <div class="band__body">
+        <p class="band__name">Ember</p>
+        <div class="band__speech" aria-live="polite">
+          @for (line of [companionLine()]; track line) {
+            <p class="band__line">{{ line }}</p>
+          }
+        </div>
+        @if (clear.dailyTotal > 0) {
+          <div class="clear">
+            <div class="clear__head">
+              <h2 id="clear-title" class="clear__title">
+                @if (clear.cleared) { Day cleared, +{{ clear.bonus }} XP bonus earned } @else { Daily clear {{ clear.dailyDone }} of {{ clear.dailyTotal }} }
+              </h2>
+              <p class="clear__reset" [class.is-urgent]="!clear.cleared && resetSoon()">Resets in {{ resetIn() }}</p>
+            </div>
+            <div class="clear__segments" role="progressbar" aria-label="Daily quests done"
+                 aria-valuemin="0" [attr.aria-valuemax]="clear.dailyTotal" [attr.aria-valuenow]="clear.dailyDone">
+              @for (item of dailyItems(); track item.quest.id) {
+                <span class="clear__segment" [class.is-lit]="item.isDone"></span>
+              }
+            </div>
+          </div>
+        } @else {
+          <h2 id="clear-title" class="visually-hidden">Companion</h2>
+        }
+      </div>
+    </section>
+
+    @for (group of groups(); track group.frequency) {
+      <section class="section" [attr.aria-labelledby]="'group-' + group.frequency">
+        <div class="section-head">
+          <h2 [id]="'group-' + group.frequency">{{ group.title }}</h2>
+          @if (group.frequency === 'Daily') {
+            <p class="meta">{{ t.today | localDate: 'long' }}</p>
+          }
+        </div>
+
+        @if (group.items.length === 0) {
+          <div class="well notice">
+            <p>{{ group.empty }}</p>
+            <a class="btn btn--primary" routerLink="/quests">Add a quest</a>
+          </div>
+        } @else {
+          <ul class="quests" role="list">
+            @for (item of group.items; track item.quest.id) {
+              <li class="quest" [class.is-done]="item.isDone">
+                <button type="button" class="quest__check" [attr.aria-pressed]="item.isDone"
+                        [disabled]="busyIds().has(item.quest.id)" (click)="toggle(item)">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="visually-hidden">{{ item.isDone ? 'Undo' : 'Complete' }} {{ item.quest.title }}</span>
+                  @if (bursts().has(item.quest.id)) {
+                    <span class="burst" aria-hidden="true">
+                      @for (angle of burstAngles; track angle) { <i [style.--a]="angle + 'deg'"></i> }
+                    </span>
+                  }
+                </button>
+                <div class="quest__body">
+                  <p class="quest__title">{{ item.quest.title }}</p>
+                  <p class="meta quest__meta">
+                    <span class="quest__stat" [attr.data-category]="item.quest.category"><app-stat-glyph [category]="item.quest.category" />{{ statNames[item.quest.category] }}</span>
+                    @if (item.quest.dailyTarget) { <span>Target {{ item.quest.dailyTarget }}</span> }
+                    @if (item.isDone && item.quest.frequency === 'Weekly' && item.completedOn) {
+                      <span>Done {{ item.completedOn | localDate }}</span>
+                    }
+                  </p>
+                </div>
+                <div class="quest__end">
+                  @if (!item.isDone && focus.session()?.questId !== item.quest.id) {
+                    <button type="button" class="link-button quest__focus" (click)="focus.prepare(item.quest)">
+                      Focus<span class="visually-hidden"> on {{ item.quest.title }}</span>
+                    </button>
+                  }
+                  <p class="quest__xp num">{{ item.quest.xpReward }} XP</p>
+                  @for (f of floatsFor(item.quest.id); track f.id) {
+                    <span class="xp-float" aria-hidden="true">{{ f.text }}</span>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    @if (trials().length > 0) {
+      <section class="section" aria-labelledby="trials-title">
+        <div class="section-head">
+          <h2 id="trials-title">Trials</h2>
+          <a class="link-button" routerLink="/trials">All trials</a>
+        </div>
+        <ul class="trial-strip" role="list">
+          @for (trial of trials(); track trial.id) {
+            <li class="trial-mini" [attr.data-status]="trial.status">
+              <app-rank-badge [rank]="trial.rank" size="small" />
+              <div class="trial-mini__body">
+                <p class="quest__title">{{ trial.title }}</p>
+                <div class="trial-mini__track" aria-hidden="true">
+                  <div class="trial-mini__fill" [style.transform]="'scaleX(' + trial.progress / trial.target + ')'"></div>
+                </div>
+                <p class="meta">
+                  @switch (trial.status) {
+                    @case ('ReadyToClaim') { Complete. Claim {{ trial.xpReward }} XP on Trials. }
+                    @case ('Failed') { Time ran out. }
+                    @default { {{ trial.progress }} of {{ trial.target }}, {{ trial.daysLeft }} {{ trial.daysLeft === 1 ? 'day' : 'days' }} left }
                   }
                 </p>
               </div>
-              <p class="quest__xp num">{{ item.quest.xpReward }} XP</p>
             </li>
           }
         </ul>
-      }
-    </section>
+      </section>
+    }
 
     @if (insight(); as week) {
       <section class="section" aria-labelledby="week-title">
         <div class="section-head">
-          <h2 id="week-title">This week</h2>
+          <h2 id="week-title">Weekly review</h2>
           <p class="meta">{{ week.weekStart | localDate }} to {{ week.weekEnd | localDate }}</p>
         </div>
         <p class="week__summary">{{ week.summary }}</p>
@@ -135,6 +228,11 @@
   </div>
 }
 
-@if (toast()) {
-  <div class="toast" role="status" aria-live="polite">{{ toast() }}</div>
+@if (toast(); as tst) {
+  <div class="toast" role="alert">
+    {{ tst.text }}
+    @if (tst.retry) {
+      <button type="button" class="link-button" (click)="retry()">Try again</button>
+    }
+  </div>
 }

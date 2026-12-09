@@ -36,6 +36,8 @@ public class PlayerService(AppDbContext db, TimeProvider time)
 
         var streak = StreakCalculator.Calculate(await db.GetDailyCompletionDatesAsync(playerId), today);
         var level = LevelCalculator.FromTotalXp(player.TotalXp);
+        var rank = Ranks.ForLevel(level.Level);
+        var nextRank = Ranks.Next(rank);
 
         return new PlayerSummaryResponse(
             player.DisplayName,
@@ -46,6 +48,7 @@ public class PlayerService(AppDbContext db, TimeProvider time)
             level.Level,
             level.XpIntoLevel,
             level.XpForNextLevel,
+            new RankResponse(rank, nextRank, nextRank is { } n ? Ranks.MinLevel(n) : null),
             stats,
             new StreakResponse(streak.Current, streak.Longest, streak.CompletedToday, streak.PenaltyActive));
     }

@@ -3,6 +3,7 @@
     <a class="wordmark" routerLink="/" aria-label="Next Level, today">Next Level</a>
     <nav class="topbar__nav" aria-label="Main">
       <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Today</a>
+      <a routerLink="/trials" routerLinkActive="is-active" ariaCurrentWhenActive="page">Trials</a>
       <a routerLink="/quests" routerLinkActive="is-active" ariaCurrentWhenActive="page">Quests</a>
       <a routerLink="/history" routerLinkActive="is-active" ariaCurrentWhenActive="page">History</a>
     </nav>
@@ -13,6 +14,10 @@
   </div>
 </header>
 
+<app-focus-bar />
+
 <main class="app-main" id="main">
   <router-outlet />
 </main>
+
+<app-celebration-dialog />

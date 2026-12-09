@@ -8,15 +8,28 @@
   --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(13% 0.012 40); --color-paper-2: oklch(17.5% 0.016 40); --color-paper-3: oklch(22% 0.018 40);
-  --color-ink: oklch(94% 0.02 80); --color-ink-2: oklch(84% 0.025 70); --color-muted: oklch(72% 0.03 60);
-  --color-rule: oklch(96% 0.01 80 / 0.12);
-  --color-accent: oklch(70% 0.2 45); --color-accent-ink: oklch(14% 0.02 40); --color-focus: oklch(76% 0.19 56);
-  --heat-0: oklch(12% 0.012 40); --heat-1: oklch(22% 0.07 22); --heat-2: oklch(40% 0.16 27); --heat-3: oklch(60% 0.21 36);
-  --heat-4: oklch(76% 0.19 56); --heat-5: oklch(89% 0.14 78); --heat-6: oklch(98% 0.04 95);
-  --font-display: "Boska", "Iowan Old Style", Georgia, serif; --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
+  /* Neon noir: deep indigo night, one hot-magenta accent, cyan for focus and signage. */
+  --color-paper: oklch(17% 0.035 285); --color-paper-2: oklch(21.5% 0.04 285); --color-paper-3: oklch(27% 0.045 285);
+  --color-ink: oklch(96% 0.01 280); --color-ink-2: oklch(86% 0.02 285); --color-muted: oklch(74% 0.03 285);
+  --color-rule: oklch(100% 0 0 / 0.1);
+  --color-accent: oklch(72% 0.21 320); --color-accent-ink: oklch(15% 0.03 285); --color-focus: oklch(84% 0.14 200);
+  /* Progress ramp (streak, XP, ranks, Ember): violet through magenta to white-hot. */
+  --heat-0: oklch(17% 0.035 285); --heat-1: oklch(36% 0.12 300); --heat-2: oklch(50% 0.2 315); --heat-3: oklch(62% 0.24 340);
+  --heat-4: oklch(72% 0.2 355); --heat-5: oklch(84% 0.13 20); --heat-6: oklch(96% 0.04 60);
+  /* One hue per stat, neon-bright so the four areas stand apart. */
+  --stat-body: oklch(72% 0.2 25); --stat-mind: oklch(82% 0.14 205); --stat-career: oklch(84% 0.16 85); --stat-discipline: oklch(82% 0.17 150);
+  /* Night city backdrop. */
+  --sky-top: oklch(12% 0.03 280); --sky-bottom: oklch(22% 0.09 330);
+  --neon-magenta: oklch(68% 0.27 345); --neon-cyan: oklch(82% 0.15 200); --neon-amber: oklch(82% 0.16 75); --neon-violet: oklch(60% 0.24 295);
+  --skyline-far: oklch(22% 0.06 300); --skyline-near: oklch(11% 0.025 280);
+  --skyline-mid: oklch(15% 0.04 290); --sign-board: oklch(10% 0.02 280 / 0.85); --street-top: oklch(9% 0.02 280); --street-bottom: oklch(13% 0.03 290); --scanline: oklch(5% 0.02 280 / 0.14);
+  --petal: oklch(62% 0.2 295 / 0.9); --petal-light: oklch(78% 0.13 300 / 0.9); --mist: oklch(92% 0.02 260 / 0.22);
+  --window-dim: oklch(75% 0.08 220); --rain: oklch(85% 0.04 250 / 0.35);
+  /* Frosted glass panels so text stays readable over the city. */
+  --glass: oklch(19% 0.04 290 / 0.72); --glass-strong: oklch(15% 0.035 285 / 0.86); --glass-blur: blur(24px) saturate(1.5); --glass-edge: oklch(100% 0 0 / 0.14); --glass-border: oklch(100% 0 0 / 0.16);
+  --font-display: "Chakra Petch", "Geist", ui-sans-serif, sans-serif; --font-jp: "Noto Sans JP", sans-serif; --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "Geist Mono", ui-monospace, monospace;
   --radius-card: 28px; --radius-well: 16px; --radius-pill: 999px; --rule-hair: 1px;
-  --shadow-card: 0 50px 90px -30px oklch(8% 0.01 40 / 0.5);
-  --tracking-display: -0.02em; --display-weight: 500;
+  --shadow-card: 0 40px 80px -30px oklch(10% 0.03 262 / 0.6);
+  --tracking-display: -0.01em; --display-weight: 600;
 }

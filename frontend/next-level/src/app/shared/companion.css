@@ -1,0 +1,154 @@
+:host {
+  --size: 120px;
+  --body: var(--heat-3);
+  --core: var(--heat-4);
+  display: inline-block;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+}
+
+:host([data-rank='C']),
+:host([data-rank='B']) { --body: var(--heat-4); --core: var(--heat-5); }
+:host([data-rank='A']) { --body: var(--heat-4); --core: var(--heat-6); }
+:host([data-rank='S']) { --body: var(--heat-5); --core: var(--heat-6); }
+
+.ember {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* SVG transforms in user units (viewBox 120 x 120). */
+.ember * {
+  transform-box: view-box;
+}
+
+.ember__shadow { fill: var(--heat-1); opacity: 0.8; }
+.ember__body { fill: var(--body); }
+.ember__core { fill: var(--core); }
+.ember__ink { fill: var(--color-accent-ink); }
+.ember__cheek { fill: var(--heat-2); opacity: 0.55; }
+.ember__halo { fill: none; stroke: var(--heat-5); stroke-width: 2.5; }
+.ember__spark { fill: var(--heat-6); }
+
+.ember__stroke {
+  fill: none;
+  stroke: var(--color-accent-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ember__z {
+  fill: var(--color-muted);
+  font-family: var(--font-display);
+  font-size: 16px;
+  animation: z-drift 2.6s var(--ease-out) infinite;
+}
+
+.ember__z--late { font-size: 12px; animation-delay: 1.3s; }
+
+/* ---------- Motion ---------- */
+
+.ember__float {
+  animation: ember-bob 2.8s var(--ease-in-out) infinite alternate;
+}
+
+.ember__flame {
+  transform-origin: 60px 108px;
+  animation: ember-flicker 1.4s var(--ease-in-out) infinite alternate;
+}
+
+.ember__tip--left { transform-origin: 40px 60px; animation: tip-sway 1.1s var(--ease-in-out) infinite alternate; }
+.ember__tip--right { transform-origin: 80px 60px; animation: tip-sway 1.3s var(--ease-in-out) infinite alternate-reverse; }
+
+.ember__eyes {
+  transform-origin: 60px 79px;
+  animation: ember-blink 4.6s infinite;
+}
+
+.ember__shadow {
+  transform-origin: 60px 114px;
+  animation: shadow-breathe 2.8s var(--ease-in-out) infinite alternate;
+}
+
+.ember__orbit {
+  transform-origin: 60px 64px;
+  animation: spark-orbit 5s linear infinite;
+  rotate: var(--start);
+}
+
+.ember__halo {
+  transform-origin: 60px 8px;
+  animation: halo-float 2.8s var(--ease-in-out) infinite alternate;
+}
+
+:host([data-mood='cheer']) .ember__jump {
+  transform-origin: 60px 108px;
+  animation: ember-jump 900ms var(--ease-out);
+}
+
+:host([data-mood='cheer']) .ember__flame {
+  animation-duration: 0.5s;
+}
+
+:host([data-mood='sleepy']) .ember__float {
+  animation-duration: 4.5s;
+}
+
+:host([data-mood='sleepy']) .ember__flame {
+  opacity: 0.7;
+  animation-duration: 3s;
+}
+
+@keyframes ember-bob {
+  to { transform: translateY(-5px); }
+}
+
+@keyframes ember-flicker {
+  from { transform: scale(1, 1); }
+  to { transform: scale(0.97, 1.04); }
+}
+
+@keyframes tip-sway {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(8deg); }
+}
+
+@keyframes ember-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes shadow-breathe {
+  to { transform: scaleX(0.82); opacity: 0.5; }
+}
+
+@keyframes spark-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes halo-float {
+  to { transform: translateY(-3px); }
+}
+
+@keyframes ember-jump {
+  0% { transform: none; }
+  20% { transform: scale(1.08, 0.9); }
+  45% { transform: translateY(-20px) scale(0.94, 1.08); }
+  75% { transform: scale(1.06, 0.94); }
+  100% { transform: none; }
+}
+
+@keyframes z-drift {
+  from { opacity: 0; transform: translate(0, 6px); }
+  40% { opacity: 1; }
+  to { opacity: 0; transform: translate(6px, -10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ember *,
+  .ember__float {
+    animation: none !important;
+  }
+}

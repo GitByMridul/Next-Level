@@ -16,7 +16,8 @@ public record CompleteResult(CompleteStatus Status, CompleteQuestResponse? Respo
 /// Completing quests: the heart of "the server is the source of truth".
 /// - Idempotent: completing the same quest again in the same period returns the existing completion, no extra XP.
 /// - Local dates: "today" is computed on the server in the player's time zone.
-/// - Concurrency-safe: a unique index plus an atomic SQL increment, so a double-tap can't double the XP.
+/// - Concurrency-safe: unique indexes plus atomic SQL increments, so a double-tap can't double the XP.
+/// - Daily Clear: the completion that finishes every daily quest of a day also pays the day's bonus.
 /// </summary>
 public class CompletionService(AppDbContext db, TimeProvider time, ILogger<CompletionService> logger)
 {
@@ -36,7 +37,7 @@ public class CompletionService(AppDbContext db, TimeProvider time, ILogger<Compl
 
         var quests = await db.Quests.AsNoTracking()
             .Where(q => q.PlayerId == playerId && q.IsActive)
-            .OrderBy(q => q.Frequency).ThenBy(q => q.Category).ThenBy(q => q.Title)
+            .OrderBy(q => q.Category).ThenBy(q => q.Title)
             .ToListAsync();
 
         // One query for every completion that can matter: this week (daily + weekly) or ever (one-off).
@@ -44,15 +45,31 @@ public class CompletionService(AppDbContext db, TimeProvider time, ILogger<Compl
             .Where(c => c.PlayerId == playerId && (c.LocalDate >= weekStart || c.Quest!.Frequency == QuestFrequency.OneOff))
             .ToListAsync();
 
-        var items = quests.Select(quest =>
+        var items = new List<TodayQuestResponse>();
+        foreach (var quest in quests)
         {
             var done = completions
                 .Where(c => c.QuestId == quest.Id && c.LocalDate <= today && IsInCurrentPeriod(quest.Frequency, c.LocalDate, today))
                 .MaxBy(c => c.LocalDate);
-            return new TodayQuestResponse(quest.ToResponse(), done is not null, done?.LocalDate, done?.Amount);
-        }).ToList();
 
-        return new TodayResponse(today, items);
+            // A side task (one-off) finished on an earlier day is history now: it leaves the list.
+            if (quest.Frequency == QuestFrequency.OneOff && done is not null && done.LocalDate < today)
+            {
+                continue;
+            }
+
+            items.Add(new TodayQuestResponse(quest.ToResponse(), done is not null, done?.LocalDate, done?.Amount));
+        }
+
+        var dailies = items.Where(i => i.Quest.Frequency == QuestFrequency.Daily).ToList();
+        var clear = await db.DailyClears.AsNoTracking().FirstOrDefaultAsync(c => c.PlayerId == playerId && c.LocalDate == today);
+        var dailyClear = new DailyClearResponse(
+            dailies.Count,
+            dailies.Count(i => i.IsDone),
+            clear is not null,
+            clear?.BonusXp ?? DailyClearRules.BonusFor(dailies.Select(i => i.Quest.XpReward)));
+
+        return new TodayResponse(today, items, dailyClear);
     }
 
     public async Task<CompleteResult> CompleteAsync(int playerId, int questId, CompleteQuestRequest request)
@@ -98,7 +115,7 @@ public class CompletionService(AppDbContext db, TimeProvider time, ILogger<Compl
             CompletedAtUtc = time.GetUtcNow().UtcDateTime,
         };
 
-        // Insert + XP increment succeed or fail together.
+        // Insert + XP increment (+ a possible Daily Clear bonus) succeed or fail together.
         await using var transaction = await db.Database.BeginTransactionAsync();
         db.QuestCompletions.Add(completion);
         try
@@ -115,25 +132,23 @@ public class CompletionService(AppDbContext db, TimeProvider time, ILogger<Compl
             return await AlreadyCompletedAsync(winner!, quest, amount: null);
         }
 
-        // Atomic "UPDATE Players SET TotalXp = TotalXp + @xp": no read-modify-write race between two quests.
-        await db.Players
-            .Where(p => p.Id == playerId)
-            .ExecuteUpdateAsync(s => s.SetProperty(p => p.TotalXp, p => p.TotalXp + completion.XpAwarded));
+        await AddXpAsync(playerId, completion.XpAwarded);
+        var bonus = quest.Frequency == QuestFrequency.Daily ? await TryClearDayAsync(playerId, date) : 0;
         await transaction.CommitAsync();
 
-        var totalXp = await db.Players.Where(p => p.Id == playerId).Select(p => p.TotalXp).FirstAsync();
-        var level = LevelCalculator.FromTotalXp(totalXp).Level;
-        var leveledUp = level > LevelCalculator.FromTotalXp(totalXp - completion.XpAwarded).Level;
+        var totalXp = await TotalXpAsync(playerId);
+        var change = ProgressChange.Between(totalXp - completion.XpAwarded - bonus, totalXp);
 
         logger.LogInformation(
-            "Player {PlayerId} completed quest {QuestId} for {Date} (+{Xp} XP, level {Level})",
-            playerId, quest.Id, date, completion.XpAwarded, level);
+            "Player {PlayerId} completed quest {QuestId} for {Date} (+{Xp} XP, bonus {Bonus}, level {Level})",
+            playerId, quest.Id, date, completion.XpAwarded, bonus, change.Level);
 
         return new CompleteResult(CompleteStatus.Created, new CompleteQuestResponse(
-            ToResponse(completion, quest), AlreadyCompleted: false, completion.XpAwarded, totalXp, level, leveledUp));
+            ToResponse(completion, quest), AlreadyCompleted: false, change.XpGained, bonus,
+            change.TotalXp, change.Level, change.LeveledUp, change.Rank, change.RankedUp));
     }
 
-    /// <summary>Undo a completion logged by mistake (removes its XP). Returns false if there was nothing to undo.</summary>
+    /// <summary>Undo a completion logged by mistake (removes its XP, and the day's bonus if the day is no longer clear).</summary>
     public async Task<bool> UndoAsync(int playerId, int questId, DateOnly? date)
     {
         var quest = await db.Quests.AsNoTracking().FirstOrDefaultAsync(q => q.Id == questId && q.PlayerId == playerId);
@@ -152,12 +167,70 @@ public class CompletionService(AppDbContext db, TimeProvider time, ILogger<Compl
         await using var transaction = await db.Database.BeginTransactionAsync();
         db.QuestCompletions.Remove(completion);
         await db.SaveChangesAsync();
-        await db.Players
-            .Where(p => p.Id == playerId)
-            .ExecuteUpdateAsync(s => s.SetProperty(p => p.TotalXp, p => p.TotalXp - completion.XpAwarded));
+        await AddXpAsync(playerId, -completion.XpAwarded);
+
+        // Undoing a daily quest un-clears that day: the bonus goes back too, so XP always matches the record.
+        var clear = await db.DailyClears.FirstOrDefaultAsync(c => c.PlayerId == playerId && c.LocalDate == completion.LocalDate);
+        if (clear is not null && quest.Frequency == QuestFrequency.Daily)
+        {
+            db.DailyClears.Remove(clear);
+            await db.SaveChangesAsync();
+            await AddXpAsync(playerId, -clear.BonusXp);
+        }
+
         await transaction.CommitAsync();
         return true;
     }
+
+    /// <summary>Pays the Daily Clear bonus if every active daily quest is done on this date. Returns the bonus paid (0 if none).</summary>
+    private async Task<int> TryClearDayAsync(int playerId, DateOnly date)
+    {
+        var dailies = await db.Quests.AsNoTracking()
+            .Where(q => q.PlayerId == playerId && q.IsActive && q.Frequency == QuestFrequency.Daily)
+            .Select(q => new { q.Id, q.XpReward })
+            .ToListAsync();
+
+        var dailyIds = dailies.Select(q => q.Id).ToList();
+        var done = await db.QuestCompletions.CountAsync(c => c.LocalDate == date && dailyIds.Contains(c.QuestId));
+
+        if (!DailyClearRules.IsCleared(dailies.Count, done)
+            || await db.DailyClears.AnyAsync(c => c.PlayerId == playerId && c.LocalDate == date))
+        {
+            return 0;
+        }
+
+        var bonus = DailyClearRules.BonusFor(dailies.Select(q => q.XpReward));
+        var clear = new DailyClear
+        {
+            PlayerId = playerId,
+            LocalDate = date,
+            BonusXp = bonus,
+            ClearedAtUtc = time.GetUtcNow().UtcDateTime,
+        };
+        db.DailyClears.Add(clear);
+
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+        {
+            db.Entry(clear).State = EntityState.Detached;
+            return 0; // a parallel request cleared the day first; it already paid the bonus
+        }
+
+        await AddXpAsync(playerId, bonus);
+        logger.LogInformation("Player {PlayerId} cleared {Date} (+{Bonus} XP bonus)", playerId, date, bonus);
+        return bonus;
+    }
+
+    /// <summary>Atomic "UPDATE Players SET TotalXp = TotalXp + @xp": no read-modify-write race.</summary>
+    private Task<int> AddXpAsync(int playerId, int xp) =>
+        db.Players.Where(p => p.Id == playerId)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.TotalXp, p => p.TotalXp + xp));
+
+    private Task<int> TotalXpAsync(int playerId) =>
+        db.Players.Where(p => p.Id == playerId).Select(p => p.TotalXp).FirstAsync();
 
     /// <summary>Daily: same date. Weekly: same Monday-Sunday week. One-off: any date.</summary>
     private Task<QuestCompletion?> FindCompletionInPeriodAsync(Quest quest, DateOnly date)
@@ -196,16 +269,17 @@ public class CompletionService(AppDbContext db, TimeProvider time, ILogger<Compl
             await db.SaveChangesAsync();
         }
 
-        var totalXp = await db.Players.Where(p => p.Id == existing.PlayerId).Select(p => p.TotalXp).FirstAsync();
+        var totalXp = await TotalXpAsync(existing.PlayerId);
+        var change = ProgressChange.Between(totalXp, totalXp);
         return new CompleteResult(CompleteStatus.AlreadyCompleted, new CompleteQuestResponse(
-            ToResponse(existing, quest), AlreadyCompleted: true, XpGained: 0, totalXp,
-            LevelCalculator.FromTotalXp(totalXp).Level, LeveledUp: false));
+            ToResponse(existing, quest), AlreadyCompleted: true, XpGained: 0, DailyClearBonus: 0,
+            totalXp, change.Level, LeveledUp: false, change.Rank, RankedUp: false));
     }
 
     private static CompletionResponse ToResponse(QuestCompletion c, Quest q) =>
         new(c.Id, c.QuestId, q.Title, q.Category, c.LocalDate, c.Amount, c.XpAwarded, c.CompletedAtUtc);
 
-    /// <summary>SQLite error 19 = constraint violation (here: the unique index). Provider-specific by nature.</summary>
+    /// <summary>SQLite error 19 = constraint violation (here: a unique index). Provider-specific by nature.</summary>
     private static bool IsUniqueViolation(DbUpdateException ex) =>
         ex.InnerException is SqliteException { SqliteErrorCode: 19 };
 }
